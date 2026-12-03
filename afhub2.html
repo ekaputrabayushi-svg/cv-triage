@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AFib Decision Hub Pro v2.0 (2026 Edition) — CardiologyVault</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --bg: #090f1d;
+      --surface: #111a2e;
+      --surface-alt: #18233c;
+      --border: #263656;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(74, 222, 128, 0.35);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.14);
+      --shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .app {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.25);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .header h1 {
+      margin: 2px 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .header p {
+      margin: 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Live KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .kpi.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .kpi.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .kpi.danger { border-color: var(--danger-border); background: var(--danger-bg); }
+    .kpi-k { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-v { font-size: 20px; font-weight: 900; color: var(--text); line-height: 1.15; margin-top: 2px; }
+    .kpi-s { font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    /* Sticky Scrollable Tabs */
+    .tabs-wrap {
+      position: sticky;
+      top: 6px;
+      z-index: 30;
+      background: var(--bg);
+      padding: 4px 0 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.dark .tab-btn.active { color: #090f1d; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Inputs */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input, .input-wrap select {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+    }
+    .unit {
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Segmented toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg-opt.active { background: var(--primary); color: #ffffff; }
+    body.dark .seg-opt.active { color: #090f1d; }
+
+    /* Interactive Check Chips */
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .chk-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chk-btn .pts {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .chk-btn.on {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .chk-btn.on .pts {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.dark .chk-btn.on .pts { color: #090f1d; }
+    .chk-btn.warn-chk.on {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .chk-btn.warn-chk.on .pts {
+      background: var(--warn);
+      color: #ffffff;
+    }
+
+    /* Sim button */
+    .sim-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--purple);
+      background: var(--purple-bg);
+      color: var(--purple);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sim-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Drug Matrix Cards */
+    .drug-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      background: var(--surface-alt);
+    }
+    .drug-card.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .drug-card.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .drug-card.danger { border-color: var(--danger-border); background: var(--danger-bg); }
+    .drug-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .drug-name { font-size: 14.5px; font-weight: 900; color: var(--text); }
+    .drug-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .drug-dose { font-size: 15px; font-weight: 800; color: var(--primary); margin: 3px 0; }
+    .drug-card.danger .drug-dose { color: var(--danger); }
+    .drug-note { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+    /* Hero / Alert / Step */
+    .hero {
+      border-radius: 12px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+    .hero.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .hero.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .hero.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+    .hero.info { background: var(--primary-soft); border-color: var(--primary); }
+    .hero-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--primary); }
+    .hero.danger .hero-tag { color: var(--danger); }
+    .hero.warn .hero-tag { color: var(--warn); }
+    .hero.ok .hero-tag { color: var(--ok); }
+    .hero-val { font-size: 19px; font-weight: 900; margin-top: 2px; }
+    .hero-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .alert {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-top: 8px;
+      border: 1px solid transparent;
+    }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .alert-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .alert-info { background: var(--primary-soft); border-color: var(--border); color: var(--text); }
+
+    .step {
+      border-left: 3px solid var(--primary);
+      padding: 5px 0 5px 10px;
+      margin-top: 8px;
+    }
+    .step h4 { margin: 0 0 2px; font-size: 13px; font-weight: 800; }
+    .step p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+    .copy-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.dark .copy-btn { color: #090f1d; }
+    .copy-btn.copied { background: var(--ok); color: #ffffff; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .check-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <span class="pill">CARDIOLOGY VAULT • 2026 EDITION</span>
+        <button type="button" class="theme-btn" id="theme-toggle">🌙 Dark Mode</button>
+      </div>
+      <h1>🩸 AFib Decision Hub Pro v2.0</h1>
+      <p>2026 AHA/ACC Quality Measures &amp; ESC AF-CARE • CHA₂DS₂-VA • DOAC Renal • Rate/Rhythm • Peri-Op</p>
+    </header>
+
+    <!-- LIVE KPI DASHBOARD -->
+    <section class="kpi-strip" aria-label="Skor Risiko Live">
+      <div class="kpi" id="kpi-va">
+        <div class="kpi-k">CHA₂DS₂-VA</div>
+        <div class="kpi-v" id="val-va">0</div>
+        <div class="kpi-s" id="sub-va">AF-CARE 2026</div>
+      </div>
+      <div class="kpi" id="kpi-vasc">
+        <div class="kpi-k">CHA₂DS₂-VASc</div>
+        <div class="kpi-v" id="val-vasc">0</div>
+        <div class="kpi-s" id="sub-vasc">AHA/ACC 2026</div>
+      </div>
+      <div class="kpi" id="kpi-hb">
+        <div class="kpi-k">HAS-BLED</div>
+        <div class="kpi-v" id="val-hb">0</div>
+        <div class="kpi-s" id="sub-hb">Risiko Rendah</div>
+      </div>
+      <div class="kpi" id="kpi-crcl">
+        <div class="kpi-k">CrCl (CG)</div>
+        <div class="kpi-v" id="val-crcl">75</div>
+        <div class="kpi-s" id="sub-crcl">mL/mnt</div>
+      </div>
+    </section>
+
+    <!-- STICKY TABS -->
+    <div class="tabs-wrap">
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="risk">🩺 Skor &amp; Profil</button>
+        <button type="button" class="tab-btn" data-tab="doac">💊 Dosis DOAC / VKA</button>
+        <button type="button" class="tab-btn" data-tab="rate">⚡ Rate &amp; Rhythm</button>
+        <button type="button" class="tab-btn" data-tab="periop">🔪 Peri-Op Stop</button>
+        <button type="button" class="tab-btn" data-tab="bleed">🚨 Perdarahan</button>
+        <button type="button" class="tab-btn" data-tab="afcare">🧭 2026 AF-CARE &amp; Copy</button>
+      </nav>
+    </div>
+
+    <!-- TAB 1: PROFIL & SKOR -->
+    <section id="panel-risk" class="panel active">
+      <div class="card">
+        <h2 class="card-title">1. Profil Fisiologis &amp; Cockcroft-Gault Engine</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="p-age">Usia</label>
+            <div class="input-wrap">
+              <input type="number" id="p-age" value="68" min="18" max="110" inputmode="numeric" />
+              <span class="unit">th</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-weight">Berat Badan</label>
+            <div class="input-wrap">
+              <input type="number" id="p-weight" value="65" min="25" max="200" step="0.5" inputmode="decimal" />
+              <span class="unit">kg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-scr">Kreatinin Serum</label>
+            <div class="input-wrap">
+              <input type="number" id="p-scr" value="1.1" min="0.3" max="15.0" step="0.1" inputmode="decimal" />
+              <span class="unit">mg/dL</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="field">
+            <label>Jenis Kelamin</label>
+            <div class="seg-toggle" id="sex-toggle">
+              <button type="button" class="seg-opt active" data-val="M">Laki-laki</button>
+              <button type="button" class="seg-opt" data-val="F">Perempuan</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Status Katup Jantung</label>
+            <div class="seg-toggle" id="valve-toggle">
+              <button type="button" class="seg-opt active" data-val="nonvalvular">Non-Valvular</button>
+              <button type="button" class="seg-opt" data-val="valvular">Katup Mekanik / MS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2. Komorbiditas Stroke (CHA₂DS₂-VA / VASc)</h2>
+        <div class="check-grid" id="va-checks">
+          <button type="button" class="chk-btn" data-key="chf"><span>CHF / LVEF &le;40%</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn on" data-key="htn"><span>Hipertensi</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn" data-key="dm"><span>Diabetes Melitus</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn" data-key="stroke"><span>Stroke / TIA / TE</span><span class="pts">+2</span></button>
+          <button type="button" class="chk-btn" data-key="vasc"><span>MI / PAD / Plak Aorta</span><span class="pts">+1</span></button>
+        </div>
+        <div id="va-summary" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3. Risiko Perdarahan (HAS-BLED)</h2>
+        <div class="check-grid" id="hb-checks">
+          <button type="button" class="chk-btn warn-chk" data-key="hb_htn"><span>TD &gt;160 mmHg (Modifiable)</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_renal"><span>Gangguan Ginjal / HD</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_liver"><span>Gangguan Hepar / Sirosis</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_bleed"><span>Riwayat Perdarahan</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_inr"><span>INR Labil (Modifiable)</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_drugs"><span>NSAID / Antiplatelet (Mod)</span><span class="pts">+1</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="hb_etoh"><span>Alkohol Berlebih (Mod)</span><span class="pts">+1</span></button>
+        </div>
+        <button type="button" class="sim-btn" id="sim-btn">✨ Simulasi Optimasi Faktor Risiko Modifiable</button>
+        <div id="hb-summary" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATRIKS DOSIS DOAC & WARFARIN -->
+    <section id="panel-doac" class="panel">
+      <div class="card">
+        <h2 class="card-title">Matriks Dosis Antikoagulan Otomatis (CrCl, Usia, BB &amp; Katup)</h2>
+        <div id="oac-banner"></div>
+        <div id="doac-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RATE VS RHYTHM & KARDIOVERSI -->
+    <section id="panel-rate" class="panel">
+      <div class="card">
+        <h2 class="card-title">Kondisi Klinis Saat Ini (IGD / Poli)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Stabilitas Hemodinamik</label>
+            <div class="seg-toggle" id="stab-toggle">
+              <button type="button" class="seg-opt active" data-val="stable">🟢 Stabil</button>
+              <button type="button" class="seg-opt" data-val="unstable">🔴 Tidak Stabil</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Fungsi Pompa (LVEF)</label>
+            <div class="seg-toggle" id="lvef-toggle">
+              <button type="button" class="seg-opt active" data-val="preserved">LVEF &gt;40%</button>
+              <button type="button" class="seg-opt" data-val="reduced">HFrEF &le;40%</button>
+            </div>
+          </div>
+        </div>
+        <div class="check-grid" id="rate-flags">
+          <button type="button" class="chk-btn warn-chk" data-key="asthma"><span>Asma / PPOK Berat</span><span class="pts">Cek BB</span></button>
+          <button type="button" class="chk-btn warn-chk" data-key="wpw"><span>WPW / Pre-eksitasi</span><span class="pts">RED FLAG</span></button>
+          <button type="button" class="chk-btn" data-key="onset48"><span>Onset Jelas &lt;48 Jam</span><span class="pts">Rhythm</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="rate-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERI-OP & BRIDGING -->
+    <section id="panel-periop" class="panel">
+      <div class="card">
+        <h2 class="card-title">Panduan Stop Antikoagulan Sebelum Operasi / Tindakan Gigi</h2>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="field">
+            <label for="po-drug">Antikoagulan Pasien</label>
+            <div class="input-wrap">
+              <select id="po-drug">
+                <option value="apixaban">Apixaban</option>
+                <option value="rivaroxaban">Rivaroxaban</option>
+                <option value="edoxaban">Edoxaban</option>
+                <option value="dabigatran">Dabigatran</option>
+                <option value="warfarin">Warfarin (VKA)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="po-risk">Risiko Perdarahan Tindakan</label>
+            <div class="input-wrap">
+              <select id="po-risk">
+                <option value="minimal">Minimal (Cabut Gigi 1–3, Katarak)</option>
+                <option value="low">Rendah–Sedang (Endoskopi Biopsi, Laparoskopi)</option>
+                <option value="high">Tinggi (Bedah Mayor, Neuro, Spinal, Epidural)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="periop-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROTOKOL PERDARAHAN & REVERSAL -->
+    <section id="panel-bleed" class="panel">
+      <div class="card">
+        <h2 class="card-title">Protokol Perdarahan &amp; Antidotum (IGD / ICU)</h2>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="field">
+            <label for="bl-drug">Obat Antikoagulan</label>
+            <div class="input-wrap">
+              <select id="bl-drug">
+                <option value="fxa">Apixaban / Rivaroxaban / Edoxaban</option>
+                <option value="dabigatran">Dabigatran</option>
+                <option value="warfarin">Warfarin (VKA)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bl-sev">Derajat Perdarahan</label>
+            <div class="input-wrap">
+              <select id="bl-sev">
+                <option value="minor">Ringan / Minor (Epistaksis, Gusi)</option>
+                <option value="major">Mayor / Mengancam Nyawa (ICH, Syok GI)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="bleed-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 2026 AF-CARE & QUALITY MEASURES + COPY EHR -->
+    <section id="panel-afcare" class="panel">
+      <div class="card">
+        <h2 class="card-title">🧭 Standar 2026: AHA/ACC 2026 Quality Measures &amp; ESC AF-CARE</h2>
+        <div class="step">
+          <h4>C — Comorbidity &amp; Lifestyle Documentation (2026 AHA/ACC Benchmark)</h4>
+          <p>Wajib terdokumentasi di setiap kunjungan: kontrol Hipertensi (&lt;130/80), GDMT gagal jantung, penurunan BB (&ge;10% bila obesitas), aktivitas fisik, stop rokok, pembatasan alkohol, &amp; skrining OSA.</p>
+        </div>
+        <div class="step">
+          <h4>A — Avoid Stroke &amp; Annual Risk Reassessment</h4>
+          <p>Evaluasi risiko stroke tahunan menggunakan <strong>CHA₂DS₂-VA</strong> (skor &ge;2 = Indikasi Kelas I OAC; skor 1 = Pertimbangkan OAC Kelas IIa) &amp; optimasi dosis DOAC/VKA sesuai fungsi ginjal.</p>
+        </div>
+        <div class="step">
+          <h4>R — Reduce Symptoms &amp; Early Catheter Ablation Evaluation</h4>
+          <p>Target HR istirahat &lt;110×/mnt (atau &lt;80×/mnt bila bergejala). Sesuai standar 2026, lakukan <em>shared decision-making</em> untuk <strong>rhythm control &amp; evaluasi ablasi kateter dini</strong> terutama pada pasien <strong>HFrEF</strong> atau AFib awitan baru.</p>
+        </div>
+        <div class="step">
+          <h4>E — Evaluation &amp; Dynamic Reassessment</h4>
+          <p>Cek ulang CrCl/eGFR minimal tiap 12 bulan — atau tiap <strong>CrCl &divide; 10 bulan</strong> bila CrCl &lt;60 mL/mnt (misal CrCl 40 → cek tiap 4 bulan) serta evaluasi kepatuhan obat.</p>
+        </div>
+        <button type="button" class="copy-btn" id="copy-ehr">📋 Copy Ringkasan Lengkap AFib (2026) ke e-EMR / SOAP</button>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Bayushi’s Cardiology Vault • AFib Decision Hub Pro v2.0 (2026 Edition — 2026 AHA/ACC Performance Measures &amp; ESC AF-CARE Standard). Keputusan klinis akhir menyesuaikan kondisi pasien.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var state = {
+        sex: "M",
+        valve: "nonvalvular",
+        chf: false,
+        htn: true,
+        dm: false,
+        stroke: false,
+        vasc: false,
+        hb_htn: false,
+        hb_renal: false,
+        hb_liver: false,
+        hb_bleed: false,
+        hb_inr: false,
+        hb_drugs: false,
+        hb_etoh: false,
+        simOpt: false,
+        stab: "stable",
+        lvef: "preserved",
+        asthma: false,
+        wpw: false,
+        onset48: false
+      };
+
+      var ehrSummary = "";
+
+      function clamp(val, min, max, fallback) {
+        var n = parseFloat(val);
+        if (isNaN(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
+
+      function makeAlert(type, title, body) {
+        var box = el("div", "alert alert-" + type);
+        box.appendChild(el("strong", "", title + " "));
+        box.appendChild(el("span", "", body));
+        return box;
+      }
+
+      function makeStep(title, body) {
+        var box = el("div", "step");
+        box.appendChild(el("h4", "", title));
+        box.appendChild(el("p", "", body));
+        return box;
+      }
+
+      function makeHero(cls, tagText, valText, subText) {
+        var h = el("div", "hero " + cls);
+        h.appendChild(el("div", "hero-tag", tagText));
+        h.appendChild(el("div", "hero-val", valText));
+        if (subText) h.appendChild(el("div", "hero-sub", subText));
+        return h;
+      }
+
+      function makeDrugCard(cls, name, badge, dose, note) {
+        var c = el("div", "drug-card " + cls);
+        var top = el("div", "drug-top");
+        top.appendChild(el("div", "drug-name", name));
+        top.appendChild(el("span", "drug-badge", badge));
+        c.appendChild(top);
+        c.appendChild(el("div", "drug-dose", dose));
+        c.appendChild(el("p", "drug-note", note));
+        return c;
+      }
+
+      function computeCore() {
+        var age = clamp(document.getElementById("p-age").value, 18, 110, 68);
+        var weight = clamp(document.getElementById("p-weight").value, 25, 200, 65);
+        var scr = clamp(document.getElementById("p-scr").value, 0.3, 15.0, 1.1);
+
+        var crcl = ((140 - age) * weight) / (72 * scr);
+        if (state.sex === "F") crcl *= 0.85;
+
+        var va = 0;
+        if (state.chf) va += 1;
+        if (state.htn) va += 1;
+        if (age >= 75) va += 2;
+        else if (age >= 65) va += 1;
+        if (state.dm) va += 1;
+        if (state.stroke) va += 2;
+        if (state.vasc) va += 1;
+
+        var vasc = va + (state.sex === "F" ? 1 : 0);
+
+        var hbRaw = 0;
+        if (state.hb_htn) hbRaw += 1;
+        if (state.hb_renal) hbRaw += 1;
+        if (state.hb_liver) hbRaw += 1;
+        if (state.stroke) hbRaw += 1;
+        if (state.hb_bleed) hbRaw += 1;
+        if (state.hb_inr) hbRaw += 1;
+        if (age > 65) hbRaw += 1;
+        if (state.hb_drugs) hbRaw += 1;
+        if (state.hb_etoh) hbRaw += 1;
+
+        var hbMod = (state.hb_htn ? 1 : 0) + (state.hb_inr ? 1 : 0) + (state.hb_drugs ? 1 : 0) + (state.hb_etoh ? 1 : 0);
+        var hb = state.simOpt ? Math.max(0, hbRaw - hbMod) : hbRaw;
+
+        return { age: age, weight: weight, scr: scr, crcl: crcl, va: va, vasc: vasc, hb: hb, hbRaw: hbRaw, hbMod: hbMod };
+      }
+
+      function updateAll() {
+        var d = computeCore();
+
+        // KPIs
+        document.getElementById("val-va").textContent = String(d.va);
+        document.getElementById("val-vasc").textContent = String(d.vasc);
+        document.getElementById("val-hb").textContent = String(d.hb);
+        document.getElementById("val-crcl").textContent = String(Math.round(d.crcl));
+
+        var kpiVa = document.getElementById("kpi-va");
+        kpiVa.className = "kpi " + (state.valve === "valvular" || d.va >= 2 ? "danger" : (d.va === 1 ? "warn" : "ok"));
+        document.getElementById("sub-va").textContent = state.valve === "valvular" ? "Wajib VKA" : (d.va >= 2 ? "OAC Kelas I" : (d.va === 1 ? "Pertimbangkan" : "Risiko Rendah"));
+
+        var kpiHb = document.getElementById("kpi-hb");
+        kpiHb.className = "kpi " + (d.hb >= 3 ? "danger" : (d.hb === 2 ? "warn" : "ok"));
+        document.getElementById("sub-hb").textContent = d.hb >= 3 ? "Tinggi (Kontrol!)" : "Rendah–Sedang";
+
+        var kpiCr = document.getElementById("kpi-crcl");
+        kpiCr.className = "kpi " + (d.crcl < 30 ? "danger" : (d.crcl < 50 ? "warn" : "ok"));
+        document.getElementById("sub-crcl").textContent = d.crcl < 15 ? "CKD 5 (<15)" : (d.crcl < 30 ? "CKD 4 (15–29)" : (d.crcl < 50 ? "CKD 3 (30–49)" : "mL/mnt"));
+
+        // Tab 1 Summaries
+        var vaSum = document.getElementById("va-summary");
+        vaSum.replaceChildren();
+        if (state.valve === "valvular") {
+          vaSum.appendChild(makeAlert("danger", "Valvular AFib (Katup Mekanik / MS Sedang-Berat):", "WAJIB Antikoagulan Warfarin (VKA). DOAC KONTRAINDIKASI terlepas dari skor CHA₂DS₂-VA."));
+        } else if (d.va >= 2) {
+          vaSum.appendChild(makeAlert("danger", "Indikasi OAC Kelas I (Standar 2026):", "CHA₂DS₂-VA = " + d.va + " (≥2). Direkomendasikan kuat memulai antikoagulan oral (DOAC lini pertama)."));
+        } else if (d.va === 1) {
+          vaSum.appendChild(makeAlert("warn", "Indikasi OAC Kelas IIa:", "CHA₂DS₂-VA = 1. Pertimbangkan OAC berdasarkan beban AFib, profil perdarahan, & preferensi pasien."));
+        } else {
+          vaSum.appendChild(makeAlert("ok", "Risiko Stroke Sangat Rendah (CHA₂DS₂-VA = 0):", "Tidak direkomendasikan antikoagulan rutin (kecuali rencana kardioversi/ablasi)."));
+        }
+
+        var hbSum = document.getElementById("hb-summary");
+        hbSum.replaceChildren();
+        if (state.simOpt) {
+          hbSum.appendChild(makeAlert("ok", "Simulasi Aktif:", "HAS-BLED turun dari " + d.hbRaw + " menjadi " + d.hb + " setelah mengendalikan " + d.hbMod + " faktor risiko modifiable."));
+        } else if (d.hb >= 3) {
+          hbSum.appendChild(makeAlert("warn", "HAS-BLED Tinggi (" + d.hb + "):", "BUKAN alasan menunda/stop antikoagulan! Jadwalkan follow-up lebih rapat & kontrol faktor modifiable (TD, NSAID, alkohol, INR)."));
+        }
+
+        // Tab 2: DOAC Matrix
+        var oacBan = document.getElementById("oac-banner");
+        var doacList = document.getElementById("doac-list");
+        oacBan.replaceChildren();
+        doacList.replaceChildren();
+
+        if (state.valve === "valvular") {
+          oacBan.appendChild(makeHero("danger", "VALVULAR AFIB OVERRIDE", "Hanya Warfarin (VKA) yang Diperbolehkan", "Semua DOAC (Apixaban, Rivaroxaban, Dabigatran, Edoxaban) KONTRAINDIKASI pada katup mekanik & stenosis mitral sedang-berat."));
+          doacList.appendChild(makeDrugCard("ok", "Warfarin (VKA) — PILIHAN TUNGGAL", "Target INR 2,0–3,0 / 2,5–3,5", "Mulai 2–5 mg 1×/hari (titrasi sesuai INR)", "Katup mekanik mitral biasanya target INR 2,5–3,5; MS sedang-berat target INR 2,0–3,0. Cek INR berkala."));
+        } else {
+          // Apixaban ABC
+          var abc = (d.age >= 80 ? 1 : 0) + (d.weight <= 60 ? 1 : 0) + (d.scr >= 1.5 ? 1 : 0);
+          var apixCls = d.crcl < 15 ? "warn" : "ok";
+          var apixDose = d.crcl < 15 ? "Hati-hati / Data terbatas pada HD (konsul Sp.JP)" : (abc >= 2 ? "2,5 mg — 2× sehari (Dosis Reduksi)" : "5 mg — 2× sehari (Dosis Penuh)");
+          doacList.appendChild(makeDrugCard(apixCls, "Apixaban", "Kriteria ABC: " + abc + "/3", apixDose, "Reduksi ke 2,5 mg 2×1 bila ≥2 dari 3: Usia ≥80 th, BB ≤60 kg, Kreatinin ≥1,5 mg/dL (atau CrCl 15–29 mL/mnt)."));
+
+          // Rivaroxaban
+          var rivaCls = d.crcl < 15 ? "danger" : (d.crcl < 50 ? "warn" : "ok");
+          var rivaDose = d.crcl < 15 ? "KONTRAINDIKASI (CrCl <15)" : (d.crcl < 50 ? "15 mg — 1× sehari (Dosis Reduksi)" : "20 mg — 1× sehari (Dosis Penuh)");
+          doacList.appendChild(makeDrugCard(rivaCls, "Rivaroxaban", "CrCl " + Math.round(d.crcl) + " mL/mnt", rivaDose, "WAJIB diminum BERSAMA MAKANAN agar absorpsi optimal. Praktis 1× sehari."));
+
+          // Dabigatran
+          var dabiCls = d.crcl < 30 ? "danger" : (d.age >= 80 || d.hb >= 3 ? "warn" : "ok");
+          var dabiDose = d.crcl < 30 ? "KONTRAINDIKASI (CrCl <30)" : (d.age >= 80 || d.hb >= 3 ? "110 mg — 2× sehari (Dosis Reduksi)" : "150 mg — 2× sehari (Dosis Penuh)");
+          doacList.appendChild(makeDrugCard(dabiCls, "Dabigatran", "Antidotum: Idarucizumab", dabiDose, "Hindari bila CrCl <30 mL/mnt. Turunkan ke 110 mg 2×1 bila usia ≥80 th, HAS-BLED ≥3, atau bersamaan Verapamil."));
+
+          // Edoxaban
+          var edoCls = d.crcl < 15 ? "danger" : (d.crcl > 95 || d.crcl < 50 || d.weight <= 60 ? "warn" : "ok");
+          var edoDose = d.crcl < 15 ? "KONTRAINDIKASI (CrCl <15)" : (d.crcl <= 50 || d.weight <= 60 ? "30 mg — 1× sehari (Dosis Reduksi)" : "60 mg — 1× sehari (Dosis Penuh)");
+          doacList.appendChild(makeDrugCard(edoCls, "Edoxaban", d.crcl > 95 ? "Cek CrCl >95!" : "1× Sehari", edoDose, d.crcl > 95 ? "Peringatan: efikasi stroke sedikit lebih rendah pada CrCl >95 mL/mnt; pertimbangkan DOAC lain." : "Reduksi ke 30 mg 1×1 bila CrCl 15–50 mL/mnt, BB ≤60 kg, atau inhibitor P-gp kuat."));
+
+          // Warfarin
+          doacList.appendChild(makeDrugCard("ok", "Warfarin (VKA) — Tersedia Fornas/BPJS", "Target INR 2,0–3,0", "2–5 mg 1×/hari (titrasi INR)", "Pilihan utama bila akses DOAC terbatas (Faskes 1/BPJS) atau CrCl <15 mL/mnt (CKD 5/HD). Target TTR ≥70%."));
+        }
+
+        // Tab 3: Rate & Rhythm
+        var rateOut = document.getElementById("rate-output");
+        rateOut.replaceChildren();
+        if (state.stab === "unstable") {
+          rateOut.appendChild(makeHero("danger", "🚨 EMERGENSI HEMODINAMIK TIDAK STABIL", "Kardioversi Elektrik Sinkronisasi SEGERA!", "Biphasic 120–200 Joule (sedasi bila pasien sadar). Jangan tunda demi obat oral atau cek lab!"));
+          rateOut.appendChild(makeAlert("info", "Antikoagulasi:", "Berikan Heparin IV / LMWH segera saat atau sesudah kardioversi, lalu lanjutkan OAC minimal 4 minggu (atau jangka panjang sesuai CHA₂DS₂-VA)."));
+        } else if (state.wpw) {
+          rateOut.appendChild(makeHero("danger", "⚡ RED FLAG — WPW / PRE-EKSITASI AFIB", "HARAM Berikan Beta-Blocker, CCB (Diltiazem/Verapamil), Digoxin, atau Adenosine!", "Blokade AV node memicu konduksi cepat lewat jalur aksesori → Ventricular Fibrillation (VF)!"));
+          rateOut.appendChild(makeStep("Tata Laksana Aman", "Kardioversi elektrik sinkronisasi (paling aman) ATAU Procainamide / Ibutilide IV. Rujuk segera ke kardiolog untuk ablasi jalur aksesori."));
+        } else {
+          var firstLine = state.lvef === "reduced"
+            ? "Beta-Blocker (Bisoprolol / Carvedilol / Metoprolol Succinate) ± Digoxin"
+            : (state.asthma ? "CCB Non-DHP (Diltiazem / Verapamil) — Hindari Beta-Blocker Non-Selektif" : "Beta-Blocker ATAU CCB Non-DHP (Diltiazem / Verapamil)");
+          rateOut.appendChild(makeHero("ok", "✅ AFIB STABIL — STRATEGI RATE & RHYTHM", firstLine, "Target awal Rate Control: HR istirahat <110×/mnt (lenient), atau <80×/mnt bila gejala menetap."));
+          if (state.lvef === "reduced") {
+            rateOut.appendChild(makeAlert("danger", "Larangan pada HFrEF (LVEF ≤40%):", "JANGAN berikan Diltiazem atau Verapamil (efek inotropik negatif memperburuk gagal jantung!)."));
+          }
+          rateOut.appendChild(makeStep("Aturan Kardioversi Aman", state.onset48
+            ? "Onset jelas <48 jam: kardioversi (farmakologis/elektrik) dapat dipertimbangkan setelah pemberian Heparin/DOAC segera, lalu lanjutkan OAC ≥4 minggu sesuai skor risiko."
+            : "Onset ≥48 jam atau tidak diketahui: WAJIB antikoagulasi efektif minimal 3 minggu sebelum kardioversi ATAU lakukan TEE dulu untuk singkirkan trombus LAA."));
+        }
+
+        // Tab 4: Peri-Op
+        var poDrug = document.getElementById("po-drug").value;
+        var poRisk = document.getElementById("po-risk").value;
+        var poOut = document.getElementById("periop-output");
+        poOut.replaceChildren();
+
+        if (poRisk === "minimal") {
+          poOut.appendChild(makeHero("ok", "RISIKO PERDARAHAN MINIMAL (CABUT GIGI 1–3 / KATARAK)", "TIDAK PERLU STOP Antikoagulan!", "Untuk Warfarin cek INR dalam batas terapeutik (2–3); untuk DOAC cukup jadwalkan tindakan 12–24 jam pasca-dosis terakhir (lewati 1 dosis pagi bila perlu) + hemostasis lokal."));
+        } else if (poDrug === "warfarin") {
+          poOut.appendChild(makeHero("warn", "WARFARIN — PERIOPERATIF", "Stop 5 Hari Sebelum Operasi (Cek INR H-1 <1,5)", "Bridging dengan LMWH/UFH HANYA diperlukan pada risiko tromboemboli sangat tinggi (katup mekanik, stroke <3 bulan, CHA₂DS₂-VA ≥6). Mulai lagi 12–24 jam pasca-op bila hemostasis aman."));
+        } else {
+          var stopHrs = "24 jam (1 hari)";
+          if (poDrug === "dabigatran") {
+            if (poRisk === "low") stopHrs = d.crcl >= 80 ? "24 jam (1 hari)" : (d.crcl >= 50 ? "36 jam (1,5 hari)" : "48 jam (2 hari)");
+            else stopHrs = d.crcl >= 80 ? "48 jam (2 hari)" : (d.crcl >= 50 ? "72 jam (3 hari)" : "96 jam (4 hari)");
+          } else {
+            stopHrs = poRisk === "high" ? "48 jam (2 hari)" : (d.crcl < 30 ? "36 jam (1,5 hari)" : "24 jam (1 hari)");
+          }
+          poOut.appendChild(makeHero(poRisk === "high" ? "danger" : "warn", "STOP DOAC SEBELUM TINDAKAN (CrCl " + Math.round(d.crcl) + " mL/mnt)", "Hentikan " + stopHrs + " sebelum operasi", "JANGAN lakukan bridging heparin pada DOAC (meningkatkan perdarahan tanpa manfaat!). Mulai kembali DOAC 24 jam pasca-op (risiko rendah) atau 48–72 jam (risiko tinggi) setelah hemostasis tercapai."));
+        }
+
+        // Tab 5: Bleeding & Reversal
+        var blDrug = document.getElementById("bl-drug").value;
+        var blSev = document.getElementById("bl-sev").value;
+        var blOut = document.getElementById("bleed-output");
+        blOut.replaceChildren();
+
+        if (blSev === "minor") {
+          blOut.appendChild(makeHero("warn", "PERDARAHAN RINGAN / MINOR", "Hemostasis Lokal + Tunda 1 Dosis", "Tekan mekanis / tampon, cek Hb & CrCl, koreksi obat pemicu (NSAID). Umumnya TIDAK butuh antidotum spesifik."));
+        } else {
+          blOut.appendChild(makeHero("danger", "🚨 PERDARAHAN MAYOR / MENGANCAM NYAWA", "Stop OAC + Resusitasi + Berikan Reversal SEGERA!", "Pasang 2 akses IV besar, resusitasi cairan/PRC, Asam Traneksamat 1 g IV, & berikan antidotum spesifik di bawah:"));
+          if (blDrug === "warfarin") {
+            blOut.appendChild(makeStep("Reversal Warfarin (VKA)", "4-Factor PCC 25–50 IU/kg IV (atau FFP 15 mL/kg bila PCC tidak tersedia) + Vitamin K 10 mg IV pelan (dalam 20–30 mnt). Cek ulang INR 30 mnt kemudian."));
+          } else if (blDrug === "dabigatran") {
+            blOut.appendChild(makeStep("Reversal Dabigatran", "Idarucizumab 5 g IV (2 vial @2,5 g berturut-turut). Bila tidak tersedia: 4F-PCC 50 IU/kg IV + arang aktif bila konsumsi <2 jam + pertimbangkan Hemodialisis."));
+          } else {
+            blOut.appendChild(makeStep("Reversal Factor Xa Inhibitor (Apixaban/Rivaroxaban/Edoxaban)", "4-Factor PCC 25–50 IU/kg IV (paling tersedia di RS Indonesia) ATAU Andexanet alfa bila tersedia + arang aktif bila konsumsi <2 jam."));
+          }
+        }
+
+        // EHR Copy Text
+        ehrSummary =
+          "Asesmen AFib (AFib Decision Hub Pro v2.0 — 2026 AHA/ACC & ESC AF-CARE):\n" +
+          "- Profil: " + d.age + " th, " + (state.sex === "M" ? "Laki-laki" : "Perempuan") + ", BB " + d.weight + " kg, Cr " + d.scr + " mg/dL → CrCl " + Math.round(d.crcl) + " mL/mnt (" + (state.valve === "valvular" ? "Valvular AFib" : "Non-Valvular AFib") + ")\n" +
+          "- Skor Risiko: CHA₂DS₂-VA = " + d.va + " | CHA₂DS₂-VASc = " + d.vasc + " | HAS-BLED = " + d.hb + (state.simOpt ? " (simulasi optimasi dari " + d.hbRaw + ")" : "") + "\n" +
+          "- Rekomendasi OAC: " + (state.valve === "valvular" ? "WAJIB Warfarin (VKA)" : (d.va >= 2 ? "Indikasi Kelas I OAC (DOAC disesuaikan CrCl)" : (d.va === 1 ? "Pertimbangkan OAC (Kelas IIa)" : "Risiko rendah, tidak perlu OAC rutin"))) + ".";
+      }
+
+      /* Event Bindings */
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        document.body.classList.toggle("dark");
+        this.textContent = document.body.classList.contains("dark") ? "☀️ Light Mode" : "🌙 Dark Mode";
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var t = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + t); });
+        });
+      });
+
+      function bindSeg(id, key) {
+        document.querySelectorAll("#" + id + " .seg-opt").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.querySelectorAll("#" + id + " .seg-opt").forEach(function (x) { x.classList.remove("active"); });
+            b.classList.add("active");
+            state[key] = b.getAttribute("data-val");
+            updateAll();
+          });
+        });
+      }
+      bindSeg("sex-toggle", "sex");
+      bindSeg("valve-toggle", "valve");
+      bindSeg("stab-toggle", "stab");
+      bindSeg("lvef-toggle", "lvef");
+
+      document.querySelectorAll(".chk-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-key");
+          state[k] = !state[k];
+          b.classList.toggle("on", state[k]);
+          updateAll();
+        });
+      });
+
+      document.getElementById("sim-btn").addEventListener("click", function () {
+        state.simOpt = !state.simOpt;
+        this.classList.toggle("active", state.simOpt);
+        this.textContent = state.simOpt ? "↩️ Kembali ke HAS-BLED Aktual" : "✨ Simulasi Optimasi Faktor Risiko Modifiable";
+        updateAll();
+      });
+
+      ["p-age", "p-weight", "p-scr", "po-drug", "po-risk", "bl-drug", "bl-sev"].forEach(function (id) {
+        var node = document.getElementById(id);
+        node.addEventListener("input", updateAll);
+        node.addEventListener("change", updateAll);
+      });
+
+      document.getElementById("copy-ehr").addEventListener("click", function () {
+        var btn = this;
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(ehrSummary).then(function () {
+          var orig = btn.textContent;
+          btn.textContent = "✅ Tersalin! Siap paste ke e-EMR / SOAP";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1800);
+        });
+      });
+
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
