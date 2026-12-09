@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ACS Referral & Triage Pro v2.0 — CardiologyVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-2: #efede6;
+      --ink: #0f172a;
+      --muted: #475569;
+      --faint: #788292;
+      --border: rgba(15, 23, 42, 0.10);
+      --crimson: #b91c1c;
+      --crimson-soft: #fef2f2;
+      --crimson-border: #fecaca;
+      --navy: #1e3a5f;
+      --navy-soft: #eff6ff;
+      --navy-border: #bfdbfe;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #11192b;
+      --surface-2: #182338;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --border: rgba(148, 163, 184, 0.16);
+      --crimson: #f87171;
+      --crimson-soft: rgba(185, 28, 28, 0.22);
+      --crimson-border: rgba(248, 113, 113, 0.38);
+      --navy: #60a5fa;
+      --navy-soft: rgba(30, 58, 95, 0.35);
+      --navy-border: rgba(96, 165, 250, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(180, 83, 9, 0.22);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(15, 118, 110, 0.22);
+      --teal-border: rgba(45, 212, 191, 0.35);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 108px;
+      transition: background-color .2s ease, color .2s ease;
+    }
+
+    .serif { font-family: 'Newsreader', Georgia, serif; }
+    .tabular { font-variant-numeric: tabular-nums lining-nums; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .subcard {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+    }
+
+    .seg-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 4px;
+    }
+    .tab-btn {
+      min-height: 40px;
+      border-radius: 0.75rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all .16s ease;
+    }
+    .tab-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 0.9rem;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .chip.is-active { border-color: var(--navy); background: var(--navy-soft); }
+    .chip.is-danger { border-color: var(--crimson); background: var(--crimson-soft); }
+    .chip.is-warn { border-color: var(--amber); background: var(--amber-soft); }
+    .chip.is-teal { border-color: var(--teal); background: var(--teal-soft); }
+
+    .input-box {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 0.85rem;
+    }
+    .input-box:focus { outline: none; border-color: var(--crimson); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .panel { display: none; }
+    .panel.is-active { display: block; animation: fadeUp .18s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    [hidden], .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="max-w-xl mx-auto px-4 pt-4">
+    <!-- HEADER -->
+    <header class="mb-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold" style="background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border);">
+          <span>GP IGD &amp; NON-PCI CENTER</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-fmc-timer" type="button" class="px-3 h-9 rounded-full text-xs font-extrabold tabular" style="background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border);" title="Timer Door-to-ECG (Target ≤10 mnt)">⏱ 00:00</button>
+          <button id="btn-theme" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--surface-2); border: 1px solid var(--border);" aria-label="Ganti tema">☾</button>
+        </div>
+      </div>
+
+      <h1 class="serif text-3xl font-bold tracking-tight leading-tight">
+        ACS Referral &amp; Triage <span style="color: var(--crimson);">Pro v2.0</span>
+      </h1>
+      <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">
+        Triase Nyeri Dada, Deteksi OMI/STEMI-Equivalent, Kalkulator Primary PCI vs Fibrinolitik &amp; Dosis Loading • <strong>Bayushi's Cardiology Vault</strong>
+      </p>
+    </header>
+
+    <!-- STICKY 4-TAB NAVIGATION -->
+    <nav class="seg-bar grid grid-cols-4 gap-1 mb-4 sticky top-2 z-30 shadow-sm">
+      <button type="button" data-tab="triase" class="tab-btn is-active">1. Triase</button>
+      <button type="button" data-tab="reperfusi" class="tab-btn">2. Waktu</button>
+      <button type="button" data-tab="obat" class="tab-btn">3. Loading</button>
+      <button type="button" data-tab="sbar" class="tab-btn">4. SBAR</button>
+    </nav>
+
+    <!-- ================= TAB 1: TRIASE, EKG/OMI & 5 KILLER DDX ================= -->
+    <section id="tab-triase" class="panel is-active space-y-4">
+      <!-- 5 Killer Chest Pain Screen -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="serif text-xl font-bold">Skrining 5 Killer Chest Pain</h2>
+          <span class="badge" style="background: var(--crimson-soft); color: var(--crimson);">Cek Dulu!</span>
+        </div>
+        <p class="text-xs" style="color: var(--muted);">Tap bila ada kecurigaan penyebab non-ACS yang mematikan (penting sebelum beri antikoagulan/fibrinolitik!):</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-ddx="aorta" class="ddx-btn chip px-3 py-2 text-xs font-bold">🫀 Curiga Diseksi Aorta</button>
+          <button type="button" data-ddx="pe" class="ddx-btn chip px-3 py-2 text-xs font-bold">🫁 Curiga Emboli Paru (PE)</button>
+          <button type="button" data-ddx="pneumo" class="ddx-btn chip px-3 py-2 text-xs font-bold">💨 Tension Pneumothorax</button>
+          <button type="button" data-ddx="tamponade" class="ddx-btn chip px-3 py-2 text-xs font-bold">🩸 Tamponade Jantung</button>
+        </div>
+        <div id="ddx-alert-box" class="hidden p-3 rounded-xl border text-xs leading-relaxed" style="background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson);"></div>
+      </div>
+
+      <!-- EKG & OMI Pattern Picker -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="serif text-xl font-bold">Pola EKG 12-Lead (Target ≤10 mnt)</h2>
+          <span class="text-[11px] font-bold" style="color: var(--faint);">Termasuk OMI</span>
+        </div>
+
+        <div class="space-y-2">
+          <button type="button" data-ecg="stemi" class="ecg-btn chip is-danger w-full p-3 text-left">
+            <div class="text-xs font-extrabold">🔴 STEMI Klasik (ST-Elevasi ≥2 Lead Bersebelahan)</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--muted);">Indikasi reperfusi segera (Primary PCI atau Fibrinolitik).</div>
+          </button>
+
+          <button type="button" data-ecg="omi" class="ecg-btn chip w-full p-3 text-left">
+            <div class="text-xs font-extrabold">🚨 STEMI-Equivalent / OMI (Sering Luput!)</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--muted);">De Winter T-waves • Posterior MI (ST-dep V1–V3) • aVR STE + diffuse ST-dep • Sgarbossa pada LBBB.</div>
+          </button>
+
+          <button type="button" data-ecg="nstemi_vh" class="ecg-btn chip w-full p-3 text-left">
+            <div class="text-xs font-extrabold">🟠 NSTEMI / UA — Risiko Sangat Tinggi</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--muted);">Syok kardiogenik, edema paru, nyeri dada refrakter, atau aritmia maligna (VT/VF) → Rujuk &lt;2 jam!</div>
+          </button>
+
+          <button type="button" data-ecg="nstemi_h" class="ecg-btn chip w-full p-3 text-left">
+            <div class="text-xs font-extrabold">🔵 NSTEMI / UA — Stabil (ST-Depresi / T-Inversi / Trop +)</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--muted);">Hemodinamik stabil, nyeri terkendali → Rujuk strategi invasif dini (&lt;24 jam).</div>
+          </button>
+        </div>
+
+        <!-- STEMI Territory Selector -->
+        <div id="territory-box" class="subcard p-3 space-y-2">
+          <span class="block text-[11px] font-extrabold uppercase" style="color: var(--muted);">Lokasi Infark (Penting untuk Cek RV Infarct!)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-loc="anterior" class="loc-btn chip is-active py-2 px-3 text-xs font-bold">Anterior (V1–V4)</button>
+            <button type="button" data-loc="inferior" class="loc-btn chip py-2 px-3 text-xs font-bold">Inferior (II, III, aVF)</button>
+            <button type="button" data-loc="lateral" class="loc-btn chip py-2 px-3 text-xs font-bold">Lateral (I, aVL, V5–6)</button>
+            <button type="button" data-loc="posterior" class="loc-btn chip py-2 px-3 text-xs font-bold">Posterior (V7–V9)</button>
+          </div>
+          <div id="rv-warning" class="hidden p-2.5 rounded-lg border text-xs font-bold" style="background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson);">
+            ⚠️ INFARK INFERIOR: WAJIB rekam lead kanan <strong>V3R–V4R</strong>! Bila ada keterlibatan RV Infarct, <strong>HARAM berikan Nitrat (ISDN) &amp; Morfin</strong> (risiko syok berat akibat drop preload).
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Vitals & Killip Class -->
+      <div class="card p-4 space-y-3">
+        <h2 class="serif text-xl font-bold">Profil Vital &amp; Kelas Killip</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="age" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">Usia (th)</label>
+            <input id="age" type="number" value="62" min="18" max="110" class="w-full input-box py-2.5 px-3 text-base font-extrabold tabular" />
+          </div>
+          <div>
+            <label for="weight" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">Berat Badan (kg)</label>
+            <input id="weight" type="number" value="68" min="30" max="180" class="w-full input-box py-2.5 px-3 text-base font-extrabold tabular" />
+          </div>
+          <div>
+            <label for="sbp" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">TDS (mmHg)</label>
+            <input id="sbp" type="number" value="132" min="50" max="280" class="w-full input-box py-2.5 px-3 text-base font-extrabold tabular" />
+          </div>
+          <div>
+            <label for="spo2" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">SpO₂ (%)</label>
+            <input id="spo2" type="number" value="96" min="50" max="100" class="w-full input-box py-2.5 px-3 text-base font-extrabold tabular" />
+          </div>
+          <div>
+            <label for="crcl" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">eGFR / CrCl (mL/mnt)</label>
+            <input id="crcl" type="number" value="65" min="5" max="150" class="w-full input-box py-2.5 px-3 text-base font-extrabold tabular" />
+          </div>
+          <div>
+            <label for="killip" class="block text-[11px] font-extrabold uppercase mb-1" style="color: var(--muted);">Kelas Killip</label>
+            <select id="killip" class="w-full input-box py-2.5 px-2.5 text-xs font-bold">
+              <option value="I">Killip I (Paru bersih)</option>
+              <option value="II">Killip II (Ronki basal / S3)</option>
+              <option value="III">Killip III (Edema paru akut)</option>
+              <option value="IV">Killip IV (Syok kardiogenik)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" data-next="reperfusi" class="next-btn w-full py-3.5 rounded-2xl text-sm font-extrabold text-white" style="background: var(--crimson);">
+        Lanjut ke Kalkulator Waktu Reperfusi →
+      </button>
+    </section>
+
+    <!-- ================= TAB 2: REPERFUSION TIME-BUDGET (PCI vs FIBRINOLITIK) ================= -->
+    <section id="tab-reperfusi" class="panel space-y-4">
+      <div class="card p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="serif text-xl font-bold">Kalkulator Waktu Reperfusi</h2>
+            <p class="text-[11px]" style="color: var(--muted);">Batas emas Primary PCI dari Faskes Non-PCI: <strong>≤ 120 menit</strong> sejak diagnosis EKG.</p>
+          </div>
+          <span id="total-time-pill" class="badge tabular" style="background: var(--teal-soft); color: var(--teal);">95 mnt</span>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>1. Onset Nyeri Dada</span>
+              <span class="tabular" style="color: var(--navy);"><span id="onset-val">3</span> jam</span>
+            </div>
+            <input id="onsetHours" type="range" min="0.5" max="24" step="0.5" value="3" class="w-full accent-red-700" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>2. Persiapan &amp; Tunggu Ambulans (DIDO — Target ≤30m)</span>
+              <span class="tabular" style="color: var(--navy);"><span id="dido-val">25</span> mnt</span>
+            </div>
+            <input id="didoMin" type="range" min="10" max="90" step="5" value="25" class="w-full accent-red-700" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>3. Waktu Tempuh Ambulans + Cath Lab RS Tujuan</span>
+              <span class="tabular" style="color: var(--navy);"><span id="travel-val">70</span> mnt</span>
+            </div>
+            <input id="travelMin" type="range" min="15" max="240" step="5" value="70" class="w-full accent-red-700" />
+          </div>
+        </div>
+
+        <!-- Visual Time Budget Bar -->
+        <div class="subcard p-3 space-y-2">
+          <div class="flex justify-between text-[11px] font-extrabold">
+            <span>Estimasi FMC-to-Device</span>
+            <span class="tabular" id="bar-label">95 / 120 mnt</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full overflow-hidden" style="background: var(--border);">
+            <div id="time-bar-fill" class="h-full rounded-full transition-all" style="width: 79%; background: var(--teal);"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-bold" style="color: var(--faint);">
+            <span>0 mnt</span>
+            <span>Batas 120 mnt (Primary PCI)</span>
+            <span>240 mnt</span>
+          </div>
+        </div>
+
+        <!-- Live Strategy Result Card -->
+        <div id="strategy-card" class="p-4 rounded-2xl border-2">
+          <div id="strategy-badge" class="badge mb-1.5">—</div>
+          <h3 id="strategy-title" class="serif text-xl font-bold leading-snug mb-1">—</h3>
+          <p id="strategy-desc" class="text-xs leading-relaxed" style="color: var(--muted);"></p>
+        </div>
+      </div>
+
+      <!-- Fibrinolytic Absolute Contraindications -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="serif text-xl font-bold">Cek Kontraindikasi Absolut Fibrinolitik</h2>
+          <span id="ci-count-pill" class="badge" style="background: var(--teal-soft); color: var(--teal);">0 Absolut</span>
+        </div>
+        <p class="text-xs" style="color: var(--muted);">Centang jika ada (1 saja terpenuhi = <strong>HARAM Fibrinolitik</strong>, wajib rujuk Primary PCI!):</p>
+        <div class="space-y-1.5" id="ci-list"></div>
+      </div>
+
+      <button type="button" data-next="obat" class="next-btn w-full py-3.5 rounded-2xl text-sm font-extrabold text-white" style="background: var(--crimson);">
+        Lanjut ke Dosis Loading &amp; Terapi Awal →
+      </button>
+    </section>
+
+    <!-- ================= TAB 3: PRECISION LOADING DOSES ================= -->
+    <section id="tab-obat" class="panel space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="serif text-xl font-bold">Order Obat IGD Presisi</h2>
+            <p id="dose-context-sub" class="text-[11px]" style="color: var(--muted);">Disesuaikan otomatis dengan strategi, usia, BB, TDS, &amp; fungsi ginjal.</p>
+          </div>
+        </div>
+
+        <label class="subcard p-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer">
+          <span class="font-bold">💊 Pasien minum PDE5i (Sildenafil/Tadalafil) &lt;24–48 jam?</span>
+          <input id="hasPde5" type="checkbox" class="h-4 w-4 accent-red-700 shrink-0" />
+        </label>
+
+        <div id="med-orders-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Fibrinolytic Regimen Selector (Shown when Fibrinolysis is chosen) -->
+      <div id="fib-regimen-card" class="hidden card p-4 space-y-3">
+        <h2 class="serif text-xl font-bold">Kalkulator Dosis Fibrinolitik (Fibrin-Spesifik)</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-fib="tnk" class="fib-btn chip is-active py-2 px-2 text-xs font-extrabold">Tenecteplase</button>
+          <button type="button" data-fib="alteplase" class="fib-btn chip py-2 px-2 text-xs font-extrabold">Alteplase</button>
+          <button type="button" data-fib="sk" class="fib-btn chip py-2 px-2 text-xs font-extrabold">Streptokinase</button>
+        </div>
+        <div id="fib-dose-output" class="subcard p-3.5 text-xs leading-relaxed space-y-1"></div>
+      </div>
+
+      <button type="button" data-next="sbar" class="next-btn w-full py-3.5 rounded-2xl text-sm font-extrabold text-white" style="background: var(--crimson);">
+        Lanjut ke Checklist Ambulans &amp; SBAR →
+      </button>
+    </section>
+
+    <!-- ================= TAB 4: AMBULANCE CHECKLIST & 1-CLICK SBAR ================= -->
+    <section id="tab-sbar" class="panel space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="serif text-xl font-bold">Checklist Sebelum Ambulans Jalan</h2>
+          <span id="chk-progress" class="badge tabular" style="background: var(--navy-soft); color: var(--navy);">0 / 5</span>
+        </div>
+        <div class="space-y-1.5" id="transfer-checklist"></div>
+      </div>
+
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="serif text-xl font-bold">1-Click SBAR Rujukan (WA / SISRUTE)</h2>
+          <button id="btn-copy-sbar" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white" style="background: var(--teal);">📋 Copy SBAR</button>
+        </div>
+        <pre id="sbar-preview" class="subcard p-3.5 text-[11px] leading-relaxed whitespace-pre-wrap font-mono overflow-x-auto"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- STICKY BOTTOM LIVE COMMAND DOCK -->
+  <div class="bottom-dock">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="dock-title" class="text-xs font-extrabold truncate">—</div>
+        <div id="dock-sub" class="text-[11px] tabular truncate" style="color: var(--muted);">—</div>
+      </div>
+      <button id="dock-sbar-btn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white" style="background: var(--crimson);">
+        🚑 SBAR Rujukan
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-full text-xs font-extrabold shadow-xl opacity-0 pointer-events-none transition-opacity z-50" style="background: var(--ink); color: var(--surface);"></div>
+
+  <script>
+    const FIB_CONTRAINDICATIONS = [
+      'Riwayat stroke hemoragik (kapan pun) atau stroke tidak jelas asalnya',
+      'Stroke iskemik dalam 3 bulan terakhir',
+      'Tumor intrakranial, AVM, atau riwayat bedah otak/spinal <3 bulan',
+      'Kecurigaan Diseksi Aorta',
+      'Perdarahan aktif atau diatesis perdarahan (bukan menstruasi)',
+      'Trauma kepala/wajah tertutup berat dalam 3 bulan terakhir'
+    ];
+
+    const TRANSFER_ITEMS = [
+      'Foto EKG 12-lead (+ V3R/V4R bila inferior) sudah dikirim ke RS tujuan / Sp.JP',
+      '2 jalur IV paten terpasang & obat loading (jam pemberian) sudah dicatat',
+      'Monitor EKG kontinu + SpO₂ + oksigen (bila SpO₂ <90%) siap di ambulans',
+      'Defibrilator / AED + obat emergensi (Atropin, Epinefrin, Amiodaron) tersedia',
+      'IGD / Cath Lab RS rujukan sudah dikonfirmasi menerima & keluarga teredukasi'
+    ];
+
+    const state = {
+      tab: 'triase',
+      ddx: new Set(),
+      ecg: 'stemi',
+      loc: 'anterior',
+      age: 62,
+      weight: 68,
+      sbp: 132,
+      spo2: 96,
+      crcl: 65,
+      killip: 'I',
+      onsetHours: 3,
+      didoMin: 25,
+      travelMin: 70,
+      absCI: new Set(),
+      hasPde5: false,
+      fibAgent: 'tnk',
+      transferChecked: new Set(),
+      theme: 'light',
+      fmcSec: 0,
+      fmcRunning: false,
+      fmcId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(showToast._id);
+      showToast._id = setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function computeReperfusionStrategy() {
+      const totalMin = state.didoMin + state.travelMin;
+      const isStemiLike = state.ecg === 'stemi' || state.ecg === 'omi';
+      const hasAorta = state.ddx.has('aorta');
+      const hasAbsCI = state.absCI.size > 0 || hasAorta;
+
+      if (hasAorta) {
+        return {
+          mode: 'HOLD_AORTA',
+          totalMin,
+          badge: '🚨 STOP REPERFUSI • CURIGA DISEKSI AORTA',
+          title: 'JANGAN Beri Fibrinolitik / Antikoagulan — CTA Aorta Cito!',
+          desc: 'Jika ada kecurigaan kuat Diseksi Aorta, pemberian antitrombotik/fibrinolitik berakibat fatal. Kendalikan HR <60 (Beta-Blocker IV) lalu TDS 100–120 mmHg dan rujuk bedah vaskular/CT-Angio segera.',
+          tone: 'danger'
+        };
+      }
+
+      if (state.ecg === 'nstemi_vh') {
+        return {
+          mode: 'NSTEMI_VH',
+          totalMin,
+          badge: '🔴 NSTEMI RISIKO SANGAT TINGGI',
+          title: 'Rujuk Invasif Segera (<2 Jam) — TANPA Fibrinolitik',
+          desc: 'Fibrinolitik KONTRAINDIKASI pada NSTEMI. Pasien dengan syok, edema paru, nyeri refrakter, atau aritmia maligna membutuhkan angiografi segera (<2 jam).',
+          tone: 'danger'
+        };
+      }
+
+      if (state.ecg === 'nstemi_h') {
+        return {
+          mode: 'NSTEMI_H',
+          totalMin,
+          badge: '🔵 NSTEMI / UA STABIL',
+          title: 'Rujuk Strategi Invasif Dini (<24 Jam) — TANPA Fibrinolitik',
+          desc: 'Stabilkan dengan Aspirin, P2Y12, & antikoagulan (Fondaparinux/Enoxaparin/UFH). Fibrinolitik tidak diindikasikan pada NSTEMI.',
+          tone: 'navy'
+        };
+      }
+
+      // STEMI / OMI logic
+      if (state.onsetHours > 12) {
+        return {
+          mode: 'PCI_LATE',
+          totalMin,
+          badge: '🟠 STEMI ONSET >12 JAM',
+          title: 'Rujuk Primary PCI (Fibrinolitik Tidak Rutin >12 Jam)',
+          desc: `Onset ${state.onsetHours} jam (>12 jam). Rujuk untuk Primary PCI terutama bila nyeri dada masih berlanjut, instabilitas hemodinamik, atau aritmia maligna.`,
+          tone: 'warn'
+        };
+      }
+
+      if (totalMin <= 120) {
+        return {
+          mode: 'PRIMARY_PCI',
+          totalMin,
+          badge: '✅ PRIMARY PCI (≤120 MENIT)',
+          title: `Rujuk Langsung ke Cath Lab (Estimasi ${totalMin} Menit)`,
+          desc: 'Waktu FMC-to-Device ≤120 menit terpenuhi. Berikan loading DAPT untuk PCI (Aspirin + Ticagrelor 180 mg atau Clopidogrel 600 mg) & kirim segera dengan target DIDO ≤30 menit!',
+          tone: 'teal'
+        };
+      }
+
+      if (hasAbsCI) {
+        return {
+          mode: 'PRIMARY_PCI_CI',
+          totalMin,
+          badge: '🚨 FIBRINOLITIK TERBLOKIR • WAJIB PRIMARY PCI',
+          title: `Rujuk Primary PCI Segera (Meskipun ${totalMin} Menit)`,
+          desc: 'Terdapat kontraindikasi absolut fibrinolitik! JANGAN berikan fibrinolitik; percepat transfer ke RS PCI secepat mungkin.',
+          tone: 'danger'
+        };
+      }
+
+      return {
+        mode: 'FIBRINOLYSIS',
+        totalMin,
+        badge: '⚡ STRATEGI FIBRINOLITIK (>120 MENIT)',
+        title: 'Berikan Fibrinolitik di Faskes (<10 mnt) → Rujuk Pharmaco-Invasive',
+        desc: `Estimasi transfer ke Cath Lab ${totalMin} menit (>120 mnt) dengan onset ${state.onsetHours} jam (<12 jam) & 0 kontraindikasi absolut. Berikan fibrinolitik (target bolus ≤10 menit sejak diagnosis), lalu tetap rujuk ke RS PCI (2–24 jam atau Rescue PCI segera bila gagal reperfusi di 60–90 mnt).`,
+        tone: 'warn'
+      };
+    }
+
+    function computeFibrinolyticDose() {
+      const w = state.weight;
+      const elderly = state.age >= 75;
+      if (state.fibAgent === 'tnk') {
+        let full = 30;
+        if (w >= 90) full = 50;
+        else if (w >= 80) full = 45;
+        else if (w >= 70) full = 40;
+        else if (w >= 60) full = 35;
+        const dose = elderly ? full / 2 : full;
+        return {
+          title: `Tenecteplase (TNK-tPA) IV Bolus Tunggal (5–10 detik)`,
+          body: elderly
+            ? `USIA ≥75 TH (½ DOSIS — STREAM Trial): ${dose} mg IV bolus tunggal (BB ${w} kg; dosis penuh ${full} mg dikurangi 50% untuk cegah perdarahan intrakranial).`
+            : `Dosis untuk BB ${w} kg: ${dose} mg IV bolus tunggal dalam 5–10 detik.`
+        };
+      }
+      if (state.fibAgent === 'alteplase') {
+        const d30 = Math.min(50, Number((0.75 * w).toFixed(1)));
+        const d60 = Math.min(35, Number((0.50 * w).toFixed(1)));
+        const total = Math.min(100, Number((15 + d30 + d60).toFixed(1)));
+        return {
+          title: `Alteplase (tPA) — Regimen Akselerasi 90 Menit (Total ${total} mg)`,
+          body: `1) Bolus 15 mg IV → 2) Infus ${d30} mg selama 30 mnt (0,75 mg/kg, maks 50 mg) → 3) Infus ${d60} mg selama 60 mnt (0,5 mg/kg, maks 35 mg). Maks total 100 mg.`
+        };
+      }
+      return {
+        title: `Streptokinase — 1.500.000 IU (Non-Fibrin Spesifik)`,
+        body: `1,5 juta IU dilarutkan dalam 100 mL NS/D5%, infus selama 30–60 menit. Pantau hipotensi & reaksi alergi; hindari bila pernah dapat Streptokinase sebelumnya.`
+      };
+    }
+
+    function buildMedicationOrders(strat) {
+      const orders = [];
+      const isFib = strat.mode === 'FIBRINOLYSIS';
+      const isRV = (state.ecg === 'stemi' || state.ecg === 'omi') && state.loc === 'inferior';
+      const holdAllAntithrombotic = strat.mode === 'HOLD_AORTA';
+
+      // 1. Oxygen
+      orders.push({
+        tone: state.spo2 < 90 ? 'danger' : 'teal',
+        name: 'Oksigen (O₂)',
+        dose: state.spo2 < 90 ? `BERIKAN O₂ (SpO₂ ${state.spo2}% <90%)` : `TIDAK PERLU O₂ RUTIN (SpO₂ ${state.spo2}% ≥90%)`,
+        note: state.spo2 < 90 ? 'Titrasi nasal kanul / NRM menuju target SpO₂ 90–96%.' : 'Oksigen rutin pada SpO₂ ≥90% dapat memicu vasokonstriksi koroner & tidak bermanfaat.'
+      });
+
+      // 2. Nitrate
+      const nitrateBlocked = state.sbp < 90 || isRV || state.hasPde5;
+      orders.push({
+        tone: nitrateBlocked ? 'danger' : 'navy',
+        name: 'Nitrat (ISDN 5 mg Sublingual)',
+        dose: nitrateBlocked ? '⛔ KONTRAINDIKASI / TAHAN NITRAT!' : 'ISDN 5 mg SL (ulang tiap 5 mnt, maks 3×)',
+        note: nitrateBlocked
+          ? `Alasan blokir: ${[state.sbp < 90 ? 'TDS <90 mmHg' : '', isRV ? 'Infark Inferior (waspada RV Infarct — cek V3R/V4R dulu!)' : '', state.hasPde5 ? 'Riwayat PDE5i <24–48 jam' : ''].filter(Boolean).join(' • ')}.`
+          : 'Pantau TDS tiap pemberian; hindari bila TDS turun >30 mmHg atau <90 mmHg.'
+      });
+
+      if (holdAllAntithrombotic) {
+        orders.push({
+          tone: 'danger',
+          name: 'Antitrombotik & Fibrinolitik',
+          dose: '⛔ TAHAN SEMUA ANTIPLATELET & ANTIKOAGULAN',
+          note: 'Singkirkan Diseksi Aorta terlebih dahulu dengan CTA Aorta sebelum memberi Aspirin, P2Y12, Heparin, atau Fibrinolitik!'
+        });
+        return orders;
+      }
+
+      // 3. Aspirin
+      orders.push({
+        tone: 'navy',
+        name: 'Aspirin (Non-Enteric Coated)',
+        dose: '160–325 mg KUNYAH SEGERA',
+        note: 'Wajib diberikan sesegera mungkin di Faskes 1 (lanjut 75–100 mg/hari).'
+      });
+
+      // 4. P2Y12 Inhibitor (Crucial difference: PCI vs Fibrinolysis & Age >75!)
+      let p2y12Dose = '';
+      let p2y12Note = '';
+      if (isFib) {
+        if (state.age > 75) {
+          p2y12Dose = 'Clopidogrel 75 mg PO (TANPA LOADING!)';
+          p2y12Note = 'Usia >75 tahun pada fibrinolisis: JANGAN beri loading 300/600 mg dan JANGAN beri Ticagrelor saat fibrinolisis (risiko perdarahan intrakranial).';
+        } else {
+          p2y12Dose = 'Clopidogrel 300 mg PO Loading';
+          p2y12Note = 'Usia ≤75 tahun pada fibrinolisis: Clopidogrel 300 mg (bukan 600 mg, bukan Ticagrelor saat bolus fibrinolitik).';
+        }
+      } else {
+        p2y12Dose = 'Ticagrelor 180 mg PO (atau Clopidogrel 600 mg PO)';
+        p2y12Note = 'Untuk strategi Primary PCI / NSTEMI: Ticagrelor 180 mg pilihan utama bila tersedia & tanpa risiko perdarahan tinggi; alternatif Clopidogrel 600 mg (bila NSTEMI risiko perdarahan tinggi atau tersedia di Fornas).';
+      }
+      orders.push({ tone: isFib && state.age > 75 ? 'warn' : 'navy', name: 'P2Y12 Inhibitor', dose: p2y12Dose, note: p2y12Note });
+
+      // 5. Anticoagulant (Weight, Age, CrCl precision)
+      const ufhBolus = Math.min(4000, Math.round(state.weight * 60 / 100) * 100);
+      const ufhInf = Math.min(1000, Math.round(state.weight * 12 / 50) * 50);
+      let acDose = '';
+      let acNote = '';
+      if (isFib) {
+        if (state.crcl < 30) {
+          const enoxRenal = Math.min(100, Math.round(state.weight * 1.0));
+          acDose = `Enoxaparin ${enoxRenal} mg SC 1×/24 jam (atau UFH ${ufhBolus} U IV + ${ufhInf} U/jam)`;
+          acNote = `CrCl ${state.crcl} mL/mnt (<30): Enoxaparin diturunkan jadi 1×/24 jam (tanpa bolus IV bila >75 th), atau pilih UFH IV.`;
+        } else if (state.age >= 75) {
+          const enox75 = Math.min(75, Math.round(state.weight * 0.75));
+          acDose = `Enoxaparin ${enox75} mg SC q12h — TANPA BOLUS IV!`;
+          acNote = `Usia ≥75 th (BB ${state.weight} kg): 0,75 mg/kg SC tiap 12 jam (maks 75 mg untuk 2 dosis pertama), TANPA bolus 30 mg IV! Alternatif: UFH ${ufhBolus} U IV + ${ufhInf} U/jam.`;
+        } else {
+          const enoxStd = Math.min(100, Math.round(state.weight * 1.0));
+          acDose = `Enoxaparin 30 mg IV Bolus + ${enoxStd} mg SC q12h`;
+          acNote = `Usia <75 th (BB ${state.weight} kg): Bolus 30 mg IV diikuti 15 menit kemudian ${enoxStd} mg SC q12h (maks 100 mg untuk 2 dosis pertama). Alternatif: UFH ${ufhBolus} U IV + ${ufhInf} U/jam.`;
+        }
+      } else if (state.ecg === 'stemi' || state.ecg === 'omi') {
+        acDose = `UFH ${ufhBolus} U IV Bolus (60 U/kg, maks 4.000 U) + ${ufhInf} U/jam`;
+        acNote = 'Untuk Primary PCI: UFH IV adalah pilihan utama. JANGAN gunakan Fondaparinux tunggal untuk Primary PCI (risiko trombosis kateter)!';
+      } else {
+        acDose = state.crcl >= 30
+          ? `Fondaparinux 2,5 mg SC 1×/hari (atau Enoxaparin ${Math.round(state.weight)} mg SC q12h)`
+          : `UFH ${ufhBolus} U IV Bolus + ${ufhInf} U/jam (CrCl <30)`;
+        acNote = state.crcl >= 30
+          ? 'NSTEMI stabil: Fondaparinux 2,5 mg SC memiliki profil perdarahan terendah (tambahkan UFH di Cath Lab saat PCI).'
+          : 'CrCl <30 mL/mnt: Hindari Fondaparinux; gunakan UFH IV dengan pemantauan aPTT.';
+      }
+      orders.push({ tone: 'teal', name: 'Antikoagulan Parenteral', dose: acDose, note: acNote });
+
+      // 6. High-Intensity Statin
+      orders.push({
+        tone: 'navy',
+        name: 'Statin Intensitas Tinggi',
+        dose: 'Atorvastatin 40–80 mg PO (atau Rosuvastatin 20–40 mg)',
+        note: 'Diberikan dini sejak di IGD tanpa menunggu hasil profil lipid.'
+      });
+
+      return orders;
+    }
+
+    function renderAll() {
+      // DDx Alert
+      const ddxBox = $('ddx-alert-box');
+      if (state.ddx.size > 0) {
+        const msgs = [];
+        if (state.ddx.has('aorta')) msgs.push('🫀 DISEKSI AORTA: STOP antitrombotik/fibrinolitik! Cek beda TD lengan kanan-kiri, kontrol HR <60 (Beta-Blocker IV) → TDS 100–120, rujuk CTA Aorta cito.');
+        if (state.ddx.has('pe')) msgs.push('🫁 EMBOLI PARU (PE): Evaluasi Wells/PERC, D-dimer / CTPA, oksigenasi & antikoagulan (atau trombolisis sistemik bila PE masif/syok).');
+        if (state.ddx.has('pneumo')) msgs.push('💨 TENSION PNEUMOTHORAX: Dekompresi jarum (needle decompression) SEGERA — jangan tunggu foto toraks!');
+        if (state.ddx.has('tamponade')) msgs.push('🩸 TAMPONADE JANTUNG: Bedside echo (FoCUS), resusitasi cairan hati-hati, siapkan perikardiosentesis cito.');
+        ddxBox.textContent = msgs.join(' | ');
+        ddxBox.classList.remove('hidden');
+      } else {
+        ddxBox.classList.add('hidden');
+      }
+
+      // Territory visibility & RV Warning
+      const isStemiLike = state.ecg === 'stemi' || state.ecg === 'omi';
+      $('territory-box').classList.toggle('hidden', !isStemiLike);
+      $('rv-warning').classList.toggle('hidden', !(isStemiLike && state.loc === 'inferior'));
+
+      // Sliders & Strategy
+      $('onset-val').textContent = state.onsetHours;
+      $('dido-val').textContent = state.didoMin;
+      $('travel-val').textContent = state.travelMin;
+
+      const strat = computeReperfusionStrategy();
+      const total = strat.totalMin;
+      $('total-time-pill').textContent = `${total} mnt`;
+      $('bar-label').textContent = `${total} / 120 mnt`;
+      const pct = Math.min(100, Math.round((total / 240) * 100));
+      const bar = $('time-bar-fill');
+      bar.style.width = `${pct}%`;
+      bar.style.background = total <= 120 ? 'var(--teal)' : 'var(--amber)';
+
+      const toneStyles = {
+        teal: { bg: 'var(--teal-soft)', bd: 'var(--teal)', tx: 'var(--teal)' },
+        navy: { bg: 'var(--navy-soft)', bd: 'var(--navy)', tx: 'var(--navy)' },
+        warn: { bg: 'var(--amber-soft)', bd: 'var(--amber)', tx: 'var(--amber)' },
+        danger: { bg: 'var(--crimson-soft)', bd: 'var(--crimson)', tx: 'var(--crimson)' }
+      }[strat.tone];
+
+      $('strategy-card').style.borderColor = toneStyles.bd;
+      $('strategy-badge').style.background = toneStyles.bg;
+      $('strategy-badge').style.color = toneStyles.tx;
+      $('strategy-badge').textContent = strat.badge;
+      $('strategy-title').textContent = strat.title;
+      $('strategy-desc').textContent = strat.desc;
+
+      // CI count
+      const ciCount = state.absCI.size + (state.ddx.has('aorta') ? 1 : 0);
+      $('ci-count-pill').textContent = `${ciCount} Absolut`;
+      $('ci-count-pill').style.background = ciCount > 0 ? 'var(--crimson-soft)' : 'var(--teal-soft)';
+      $('ci-count-pill').style.color = ciCount > 0 ? 'var(--crimson)' : 'var(--teal)';
+
+      // Medication Orders (Tab 3)
+      const orders = buildMedicationOrders(strat);
+      const medBox = $('med-orders-container');
+      medBox.textContent = '';
+      orders.forEach((o) => {
+        const s = {
+          teal: { bg: 'var(--teal-soft)', bd: 'var(--teal-border)', tx: 'var(--teal)' },
+          navy: { bg: 'var(--navy-soft)', bd: 'var(--navy-border)', tx: 'var(--navy)' },
+          warn: { bg: 'var(--amber-soft)', bd: 'var(--amber-border)', tx: 'var(--amber)' },
+          danger: { bg: 'var(--crimson-soft)', bd: 'var(--crimson-border)', tx: 'var(--crimson)' }
+        }[o.tone];
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border text-xs';
+        card.style.background = s.bg;
+        card.style.borderColor = s.bd;
+
+        const n = document.createElement('div');
+        n.className = 'font-extrabold text-[11px] uppercase mb-0.5';
+        n.style.color = s.tx;
+        n.textContent = o.name;
+
+        const d = document.createElement('div');
+        d.className = 'font-extrabold text-sm mb-1';
+        d.textContent = o.dose;
+
+        const nt = document.createElement('div');
+        nt.style.color = 'var(--muted)';
+        nt.textContent = o.note;
+
+        card.append(n, d, nt);
+        medBox.appendChild(card);
+      });
+
+      // Fibrinolytic Regimen Card
+      const showFib = strat.mode === 'FIBRINOLYSIS';
+      $('fib-regimen-card').classList.toggle('hidden', !showFib);
+      if (showFib) {
+        const fd = computeFibrinolyticDose();
+        const fBox = $('fib-dose-output');
+        fBox.textContent = '';
+        const h = document.createElement('div');
+        h.className = 'font-extrabold text-sm';
+        h.style.color = 'var(--amber)';
+        h.textContent = fd.title;
+        const p = document.createElement('div');
+        p.textContent = fd.body;
+        fBox.append(h, p);
+      }
+
+      // Checklist progress
+      $('chk-progress').textContent = `${state.transferChecked.size} / ${TRANSFER_ITEMS.length}`;
+
+      // Sticky Bottom Dock
+      $('dock-title').textContent = strat.badge;
+      $('dock-title').style.color = toneStyles.tx;
+      $('dock-sub').textContent = `Onset ${state.onsetHours}j • FMC-Device ${total}m • Killip ${state.killip} • ${state.age}th / ${state.weight}kg`;
+
+      // SBAR Preview (Tab 4)
+      const ecgLabels = {
+        stemi: `STEMI ${state.loc.toUpperCase()}`,
+        omi: `STEMI-Equivalent / OMI (${state.loc.toUpperCase()})`,
+        nstemi_vh: 'NSTEMI / UA Risiko Sangat Tinggi',
+        nstemi_h: 'NSTEMI / UA Stabil'
+      };
+      const sbar = [
+        '=== SBAR RUJUKAN ACS / STEMI (ACS REFERRAL PRO v2.0) ===',
+        `S (Situation)     : Pasien ${state.age} th (BB ${state.weight} kg), susp. ${ecgLabels[state.ecg]}, onset ${state.onsetHours} jam.`,
+        `B (Background)    : TD ${state.sbp} mmHg | SpO2 ${state.spo2}% | Killip ${state.killip} | CrCl/eGFR ${state.crcl} mL/mnt.`,
+        `A (Assessment)    : ${strat.badge} — ${strat.title}`,
+        `                    Estimasi DIDO ${state.didoMin} mnt + Transfer/PCI ${state.travelMin} mnt = ${total} mnt (Kontraindikasi Absolut Fib: ${ciCount}).`,
+        '',
+        'R (Recommendation / Terapi Awal di Faskes):',
+        ...orders.map((o) => `- ${o.name}: ${o.dose}`),
+      ];
+      if (showFib) {
+        const fd = computeFibrinolyticDose();
+        sbar.push(`- Fibrinolitik: ${fd.title} — ${fd.body}`);
+      }
+      sbar.push('', `Checklist Pra-Transfer: ${state.transferChecked.size}/${TRANSFER_ITEMS.length} siap. Mohon arahan aktivasi IGD/Cath Lab RS tujuan.`);
+      $('sbar-preview').textContent = sbar.join('\n');
+    }
+
+    function initLists() {
+      const ciBox = $('ci-list');
+      ciBox.textContent = '';
+      FIB_CONTRAINDICATIONS.forEach((txt, idx) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'subcard p-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer';
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'h-4 w-4 accent-red-700 shrink-0';
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.absCI.add(idx);
+          else state.absCI.delete(idx);
+          renderAll();
+        });
+        lbl.append(sp, chk);
+        ciBox.appendChild(lbl);
+      });
+
+      const trBox = $('transfer-checklist');
+      trBox.textContent = '';
+      TRANSFER_ITEMS.forEach((txt, idx) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'subcard p-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer';
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'h-4 w-4 accent-teal-700 shrink-0';
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.transferChecked.add(idx);
+          else state.transferChecked.delete(idx);
+          renderAll();
+        });
+        lbl.append(sp, chk);
+        trBox.appendChild(lbl);
+      });
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === t));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${t}`));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.next-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.next)));
+    $('dock-sbar-btn').addEventListener('click', () => switchTab('sbar'));
+
+    document.querySelectorAll('.ddx-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.ddx;
+        if (state.ddx.has(k)) state.ddx.delete(k);
+        else state.ddx.add(k);
+        b.classList.toggle('is-danger', state.ddx.has(k));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.ecg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.ecg = b.dataset.ecg;
+        document.querySelectorAll('.ecg-btn').forEach((x) => x.classList.remove('is-danger', 'is-warn', 'is-active'));
+        if (state.ecg === 'stemi' || state.ecg === 'omi') b.classList.add('is-danger');
+        else if (state.ecg === 'nstemi_vh') b.classList.add('is-warn');
+        else b.classList.add('is-active');
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.loc-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.loc = b.dataset.loc;
+        document.querySelectorAll('.loc-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.fib-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.fibAgent = b.dataset.fib;
+        document.querySelectorAll('.fib-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderAll();
+      });
+    });
+
+    [
+      ['age', 'age', parseInt], ['weight', 'weight', parseFloat], ['sbp', 'sbp', parseInt],
+      ['spo2', 'spo2', parseInt], ['crcl', 'crcl', parseInt],
+      ['onsetHours', 'onsetHours', parseFloat], ['didoMin', 'didoMin', parseInt], ['travelMin', 'travelMin', parseInt]
+    ].forEach(([id, key, fn]) => {
+      $(id).addEventListener('input', (e) => {
+        const v = fn(e.target.value);
+        if (!Number.isNaN(v)) { state[key] = v; renderAll(); }
+      });
+    });
+
+    $('killip').addEventListener('change', (e) => { state.killip = e.target.value; renderAll(); });
+    $('hasPde5').addEventListener('change', (e) => { state.hasPde5 = e.target.checked; renderAll(); });
+
+    $('btn-copy-sbar').addEventListener('click', () => {
+      navigator.clipboard.writeText($('sbar-preview').textContent)
+        .then(() => showToast('SBAR Rujukan ACS berhasil disalin!'))
+        .catch(() => showToast('Gagal menyalin otomatis.'));
+    });
+
+    $('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      $('btn-theme').textContent = state.theme === 'light' ? '☾' : '☀';
+    });
+
+    $('btn-fmc-timer').addEventListener('click', () => {
+      if (state.fmcRunning) {
+        clearInterval(state.fmcId);
+        state.fmcRunning = false;
+        showToast('Timer Door-to-ECG dijeda.');
+      } else {
+        state.fmcRunning = true;
+        state.fmcId = setInterval(() => {
+          state.fmcSec += 1;
+          const m = Math.floor(state.fmcSec / 60);
+          const s = state.fmcSec % 60;
+          $('btn-fmc-timer').textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          if (state.fmcSec === 600) showToast('⚠️ Sudah 10 menit! Target Door-to-ECG tercapai.');
+        }, 1000);
+        showToast('Timer Door-to-ECG dimulai (Target ≤10 mnt).');
+      }
+    });
+
+    initLists();
+    renderAll();
+  </script>
+</body>
+</html>
