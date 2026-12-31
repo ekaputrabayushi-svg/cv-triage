@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>OMI Radar Pro — 4 Pola EKG Pembunuh Senyap | Cardiology Vault</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --bg-2: #0f172a;
+      --surface: #111c33;
+      --surface-2: #172542;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #9eb0c9;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --danger-border: rgba(251, 113, 133, 0.42);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(251, 191, 36, 0.42);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.15);
+      --ok-border: rgba(52, 211, 153, 0.4);
+      --ecg-paper: #06131a;
+      --ecg-grid-minor: rgba(45, 212, 191, 0.10);
+      --ecg-grid-major: rgba(45, 212, 191, 0.24);
+      --ecg-trace: #34d399;
+      --ecg-ref: rgba(148, 163, 184, 0.45);
+      --ecg-hi: #fb7185;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 15px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --bg-2: #e9eef5;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #d8e1ec;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ecg-paper: #fff5f5;
+      --ecg-grid-minor: rgba(225, 29, 72, 0.11);
+      --ecg-grid-major: rgba(225, 29, 72, 0.28);
+      --ecg-trace: #111827;
+      --ecg-ref: rgba(2, 132, 199, 0.55);
+      --ecg-hi: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 42px;
+    }
+
+    .app { max-width: 680px; margin: 0 auto; padding: 12px 12px 28px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #270b18 0%, #6b112c 48%, #0f172a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .theme-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .header h1 {
+      margin: 2px 0 3px;
+      font-size: clamp(1.18rem, 1rem + 0.9vw, 1.55rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .header p { margin: 0; font-size: 12.2px; color: rgba(255, 255, 255, 0.88); }
+
+    /* Tabs */
+    .tabs {
+      position: sticky;
+      top: 6px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 3px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tab-btn .ico { font-size: 14px; line-height: 1; }
+    .tab-btn.active { background: #e11d48; color: #fff; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.35); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Pattern Selector Grid */
+    .pat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pat-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pat-btn .pn { display: block; font-size: 12.8px; font-weight: 800; }
+    .pat-btn .ps { display: block; font-size: 10.8px; color: var(--muted); margin-top: 2px; }
+    .pat-btn.active {
+      border-color: #fb7185;
+      background: var(--danger-soft);
+      transform: translateY(-1px);
+    }
+    .pat-btn.active .pn { color: var(--danger); }
+
+    /* Sub-chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #041522; }
+    html[data-theme="light"] .chip.active { color: #fff; }
+    .chip.danger.active { background: #e11d48; border-color: #e11d48; color: #fff; }
+
+    /* ECG Paper Stage */
+    .ecg-stage {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--ecg-paper);
+      border: 1.5px solid var(--danger-border);
+      margin-bottom: 10px;
+    }
+    .ecg-top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    html[data-theme="light"] .ecg-top-hud { background: rgba(225, 29, 72, 0.06); color: #881337; }
+    .ecg-svg { display: block; width: 100%; height: auto; }
+    .ecg-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 11px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Callouts */
+    .trap-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--text);
+      font-size: 12.4px;
+      margin-bottom: 9px;
+      line-height: 1.45;
+    }
+    .trap-box strong { color: var(--danger); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    @media (max-width: 460px) { .info-grid { grid-template-columns: 1fr; } }
+    .mini-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .mini-k {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .mini-v { font-size: 12.8px; font-weight: 700; color: var(--text); line-height: 1.38; }
+
+    /* Calc Inputs */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+    .field label { display: block; font-size: 11.6px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .input-wrap input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      background: transparent;
+    }
+    .unit {
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: #e11d48; cursor: pointer; }
+    .check-row.checked { border-color: var(--danger-border); background: var(--danger-soft); }
+    .check-title { font-size: 12.6px; font-weight: 800; }
+    .check-sub { font-size: 11.2px; color: var(--muted); margin-top: 1px; }
+
+    .result-hero {
+      border-radius: 14px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      margin-top: 8px;
+    }
+    .result-hero.danger { border-color: var(--danger-border); background: var(--danger-soft); }
+    .result-hero.ok { border-color: var(--ok-border); background: var(--ok-soft); }
+    .result-hero.warn { border-color: var(--warn-border); background: var(--warn-soft); }
+    .rh-k { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+    .result-hero.danger .rh-k { color: var(--danger); }
+    .result-hero.ok .rh-k { color: var(--ok); }
+    .result-hero.warn .rh-k { color: var(--warn); }
+    .rh-v { font-size: 20px; font-weight: 900; margin-top: 3px; line-height: 1.25; }
+    .rh-s { font-size: 12.2px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+    /* Quiz */
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+    @media (max-width: 460px) { .quiz-opts { grid-template-columns: 1fr; } }
+    .q-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+    .q-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .q-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    /* Action Table */
+    .m-table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+    .m-table th, .m-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .m-table th { font-size: 10px; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+    .badge-no { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .badge-yes { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary.copied { background: #059669; }
+    .btn-secondary {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <span class="pill">CARDIOLOGY VAULT • OMI RADAR PRO</span>
+        <button type="button" id="theme-btn" class="theme-btn">☀️ Kertas EKG</button>
+      </div>
+      <h1>4 Pola EKG “Pembunuh Senyap” Tanpa ST-Elevasi</h1>
+      <p>Wellens • De Winter • Posterior MI • Smith-Modified Sgarbossa — Visual EKG, Kalkulator ST/S, Kuis IGD &amp; SBAR</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Menu OMI Radar Pro">
+      <button class="tab-btn active" data-tab="radar" role="tab" aria-selected="true"><span class="ico">📈</span><span>4 Pola</span></button>
+      <button class="tab-btn" data-tab="sgar" role="tab" aria-selected="false"><span class="ico">🧮</span><span>Sgarbossa</span></button>
+      <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false"><span class="ico">🎯</span><span>Kuis IGD</span></button>
+      <button class="tab-btn" data-tab="sbar" role="tab" aria-selected="false"><span class="ico">🚑</span><span>Aksi/SBAR</span></button>
+    </nav>
+
+    <!-- TAB 1: 4 POLA EKG INTERAKTIF -->
+    <section id="panel-radar" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Pilih Pola Pembunuh Senyap</span>
+          <span style="font-size:10.5px;color:var(--muted);text-transform:none;">Tap untuk bandingkan</span>
+        </div>
+
+        <div class="pat-grid" id="pat-grid">
+          <button type="button" class="pat-btn active" data-pat="wellensA">
+            <span class="pn">1. Wellens Syndrome</span>
+            <span class="ps">V2–V3 • Bebas nyeri • LAD kritis</span>
+          </button>
+          <button type="button" class="pat-btn" data-pat="dewinter">
+            <span class="pn">2. De Winter T-Waves</span>
+            <span class="ps">V1–V6 • STD upsloping + T tinggi</span>
+          </button>
+          <button type="button" class="pat-btn" data-pat="posterior">
+            <span class="pn">3. Posterior MI</span>
+            <span class="ps">V1–V3 cermin → Wajib V7–V9!</span>
+          </button>
+          <button type="button" class="pat-btn" data-pat="sgarbossa">
+            <span class="pn">4. LBBB + Sgarbossa</span>
+            <span class="ps">ST/S ≤ -0,25 = OMI tersembunyi</span>
+          </button>
+        </div>
+
+        <div id="sub-controls" class="chip-row"></div>
+
+        <div class="ecg-stage">
+          <div class="ecg-top-hud">
+            <span id="ecg-lead-label">LEAD V2–V3 • 25 mm/s</span>
+            <span id="ecg-tag-label">WELLENS TIPE A</span>
+          </div>
+          <svg id="ecg-svg" class="ecg-svg" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visualisasi pola EKG"></svg>
+          <div class="ecg-legend">
+            <span id="ecg-legend-note">● Garis utama = pola OMI &nbsp; ┈ Garis putus = EKG normal pembanding</span>
+            <button type="button" id="toggle-ref-btn" class="btn-secondary" style="padding:3px 9px;font-size:10.5px;">Overlay Normal: ON</button>
+          </div>
+        </div>
+
+        <div id="trap-box" class="trap-box"></div>
+
+        <div class="info-grid">
+          <div class="mini-card">
+            <div class="mini-k">Arteri Tersangka (Culprit)</div>
+            <div class="mini-v" id="info-artery"></div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-k">Ciri Kunci di Layar</div>
+            <div class="mini-v" id="info-criteria"></div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-k">Konteks Klinis Khas</div>
+            <div class="mini-v" id="info-clinical"></div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-k">Tindakan IGD Segera</div>
+            <div class="mini-v" id="info-action"></div>
+          </div>
+        </div>
+
+        <button type="button" id="copy-pattern-sbar" class="btn-primary">📋 Salin SBAR Rujukan Pola Ini</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: KALKULATOR SMITH-MODIFIED SGARBOSSA -->
+    <section id="panel-sgar" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Kalkulator Smith-Modified Sgarbossa</span>
+          <span style="font-size:10.5px;color:var(--muted);text-transform:none;">LBBB &amp; Pacemaker RV</span>
+        </div>
+
+        <label class="check-row" id="row-r1">
+          <input type="checkbox" id="sg-r1" />
+          <div>
+            <div class="check-title">Kriteria 1: Concordant ST-Elevation ≥ 1 mm</div>
+            <div class="check-sub">ST naik searah QRS positif di sadapan mana saja (skor lama = 5 poin).</div>
+          </div>
+        </label>
+
+        <label class="check-row" id="row-r2">
+          <input type="checkbox" id="sg-r2" />
+          <div>
+            <div class="check-title">Kriteria 2: Concordant ST-Depression ≥ 1 mm (V1–V3)</div>
+            <div class="check-sub">ST turun searah QRS negatif di V1, V2, atau V3 (skor lama = 3 poin).</div>
+          </div>
+        </label>
+
+        <div class="mini-card" style="margin-top:8px;">
+          <div class="mini-k" style="margin-bottom:7px;">Kriteria 3 (Proportional): Rasio ST / S di Sadapan Diskordan</div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="sg-st">ST-Elevasi di J-Point (mm)</label>
+              <div class="input-wrap">
+                <input type="number" id="sg-st" value="3.5" min="0" max="15" step="0.5" inputmode="decimal" />
+                <span class="unit">mm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sg-s">Kedalaman Gelombang S (mm)</label>
+              <div class="input-wrap">
+                <input type="number" id="sg-s" value="12" min="1" max="50" step="0.5" inputmode="decimal" />
+                <span class="unit">mm</span>
+              </div>
+            </div>
+          </div>
+          <div class="chip-row" style="margin-bottom:2px;">
+            <button type="button" class="chip" data-st="2" data-s="20">ST 2 / S 20 (Negatif)</button>
+            <button type="button" class="chip" data-st="3.5" data-s="12">ST 3.5 / S 12 (Positif!)</button>
+            <button type="button" class="chip" data-st="6" data-s="28">ST 6 / S 28 (Negatif!)</button>
+          </div>
+        </div>
+
+        <div id="sg-result" class="result-hero danger">
+          <div class="rh-k" id="sg-rk"></div>
+          <div class="rh-v" id="sg-rv"></div>
+          <div class="rh-s" id="sg-rs"></div>
+        </div>
+        <button type="button" id="copy-sg-sbar" class="btn-primary">📋 Salin Hasil Sgarbossa untuk Konsul Sp.JP</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: KUIS CEPAT IGD -->
+    <section id="panel-quiz" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Latihan Blind-Read IGD</span>
+          <span id="quiz-score" class="pill" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent);">Skor: 0/0 • Streak: 0</span>
+        </div>
+
+        <div id="quiz-vignette" class="trap-box" style="border-color:var(--border);background:var(--surface-2);"></div>
+
+        <div class="ecg-stage">
+          <div class="ecg-top-hud">
+            <span id="quiz-lead">LEAD ?</span>
+            <span>TEBAK POLA EKG</span>
+          </div>
+          <svg id="quiz-svg" class="ecg-svg" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Soal EKG kuis"></svg>
+        </div>
+
+        <div id="quiz-opts" class="quiz-opts"></div>
+        <div id="quiz-feedback" class="result-hero hidden"></div>
+        <button type="button" id="quiz-next" class="btn-primary hidden">Soal Berikutnya ➔</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: MATRIKS AKSI & SBAR -->
+    <section id="panel-sbar" class="panel">
+      <div class="card">
+        <div class="card-title"><span>Matriks Keputusan Cepat IGD</span></div>
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th>Pola EKG</th>
+              <th>Boleh Treadmill?</th>
+              <th>Aktivasi Cath Lab</th>
+              <th>Lead / Cek Wajib</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Wellens (A/B)</b></td>
+              <td><span class="badge-no">HARAM</span></td>
+              <td>Urgent / Early Invasive</td>
+              <td>Serial EKG V2–V3 + Troponin</td>
+            </tr>
+            <tr>
+              <td><b>De Winter</b></td>
+              <td><span class="badge-no">HARAM</span></td>
+              <td><b>Emergent (STEMI-eq!)</b></td>
+              <td>V1–V6 + aVR → Reperfusi</td>
+            </tr>
+            <tr>
+              <td><b>Posterior MI</b></td>
+              <td><span class="badge-no">HARAM</span></td>
+              <td><b>Emergent (STEMI-eq!)</b></td>
+              <td><b>Wajib rekam V7–V9</b> (≥0,5 mm)</td>
+            </tr>
+            <tr>
+              <td><b>Sgarbossa (+)</b></td>
+              <td><span class="badge-no">HARAM</span></td>
+              <td><b>Emergent (STEMI-eq!)</b></td>
+              <td>Hitung rasio <b>ST/S ≤ -0,25</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Template SBAR Rujukan Cepat</span></div>
+        <div class="mini-card" id="sbar-preview" style="white-space:pre-line;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.6px;line-height:1.5;"></div>
+        <button type="button" id="copy-sbar-main" class="btn-primary">📋 Salin SBAR Lengkap ke WhatsApp / EMR</button>
+      </div>
+    </section>
+
+    <p class="footer">
+      Bayushi’s Cardiology Vault • OMI Radar Pro (v30.0) • Referensi ESC ACS 2023 &amp; Smith-Modified Sgarbossa. Selalu konfirmasi dengan klinis pasien.
+    </p>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===== SVG PATH BUILDERS (Accurate Characteristic Shapes) ===== */
+      // Coordinate frame: 600 x 200, baseline y = 115, 2 beats centered at x = 150 and x = 430
+      function makeBeat(ox, mode) {
+        // Returns path segments for a single beat starting at ox (width 280)
+        // Normal baseline y = 115
+        const b = 115;
+        if (mode === 'normal') {
+          return `M ${ox} ${b} L ${ox+42} ${b} ` +
+            `Q ${ox+58} ${b-16} ${ox+74} ${b} ` + // P
+            `L ${ox+96} ${b} L ${ox+104} ${b+9} L ${ox+116} ${b-62} L ${ox+126} ${b+18} L ${ox+134} ${b} ` + // QRS
+            `L ${ox+168} ${b} Q ${ox+196} ${b-28} ${ox+226} ${b} ` + // T
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'wellensA') {
+          // Normal ST + biphasic T (initial +, terminal deep -)
+          return `M ${ox} ${b} L ${ox+42} ${b} Q ${ox+58} ${b-16} ${ox+74} ${b} ` +
+            `L ${ox+96} ${b} L ${ox+103} ${b+5} L ${ox+116} ${b-58} L ${ox+126} ${b+14} L ${ox+134} ${b-2} ` +
+            `L ${ox+154} ${b-2} Q ${ox+170} ${b-22} ${ox+184} ${b} Q ${ox+200} ${b+34} ${ox+226} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'wellensB') {
+          // Deep symmetric inverted T wave
+          return `M ${ox} ${b} L ${ox+42} ${b} Q ${ox+58} ${b-16} ${ox+74} ${b} ` +
+            `L ${ox+96} ${b} L ${ox+103} ${b+5} L ${ox+116} ${b-58} L ${ox+126} ${b+14} L ${ox+134} ${b-1} ` +
+            `L ${ox+152} ${b-1} Q ${ox+188} ${b+62} ${ox+228} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'dewinter') {
+          // Upsloping ST depression >= 1-3mm at J-point -> tall symmetric hyperacute T-wave
+          return `M ${ox} ${b} L ${ox+42} ${b} Q ${ox+58} ${b-15} ${ox+74} ${b} ` +
+            `L ${ox+96} ${b} L ${ox+103} ${b+7} L ${ox+115} ${b-54} L ${ox+125} ${b+24} L ${ox+133} ${b+19} ` + // J-point depressed ~19px (~2mm)
+            `C ${ox+154} ${b+14} ${ox+168} ${b-58} ${ox+192} ${b-62} ` + // tall symmetric T
+            `C ${ox+214} ${b-60} ${ox+222} ${b-6} ${ox+238} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'posterior_v1v3') {
+          // Tall R wave + horizontal ST depression + upright T wave (mirror image of posterior STE!)
+          return `M ${ox} ${b} L ${ox+42} ${b} Q ${ox+58} ${b-15} ${ox+74} ${b} ` +
+            `L ${ox+96} ${b} L ${ox+112} ${b-60} L ${ox+125} ${b+20} L ${ox+134} ${b+19} ` +
+            `L ${ox+172} ${b+19} Q ${ox+200} ${b-34} ${ox+228} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'posterior_v7v9') {
+          // Direct posterior view: Q wave + ST elevation >=0.5-1mm + T inversion
+          return `M ${ox} ${b} L ${ox+42} ${b} Q ${ox+58} ${b-15} ${ox+74} ${b} ` +
+            `L ${ox+96} ${b} L ${ox+106} ${b+26} L ${ox+118} ${b-30} L ${ox+129} ${b-18} ` +
+            `L ${ox+168} ${b-19} Q ${ox+198} ${b+22} ${ox+228} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        if (mode === 'sgarbossa_r1') {
+          // Wide LBBB QRS (+) + CONCORDANT ST elevation
+          return `M ${ox} ${b} L ${ox+38} ${b} Q ${ox+54} ${b-14} ${ox+70} ${b} ` +
+            `L ${ox+92} ${b} L ${ox+106} ${b-54} L ${ox+124} ${b-56} L ${ox+142} ${b-22} ` +
+            `L ${ox+178} ${b-24} Q ${ox+204} ${b-44} ${ox+230} ${b} ` +
+            `L ${ox+280} ${b}`;
+        }
+        // sgarbossa_r3: Deep wide S wave (-64px) + excessively discordant ST elevation (+22px -> ratio -0.34!)
+        return `M ${ox} ${b} L ${ox+38} ${b} Q ${ox+54} ${b-14} ${ox+70} ${b} ` +
+          `L ${ox+92} ${b} L ${ox+100} ${b-10} L ${ox+116} ${b+64} L ${ox+136} ${b+62} L ${ox+148} ${b-22} ` +
+          `C ${ox+168} ${b-28} ${ox+194} ${b-44} ${ox+222} ${b-6} L ${ox+240} ${b} ` +
+          `L ${ox+280} ${b}`;
+      }
+
+      const PATTERNS = {
+        wellensA: {
+          name: 'Wellens Syndrome (Tipe A — Bifasik)',
+          lead: 'LEAD V2–V3 • 25 mm/s',
+          tag: 'WELLENS TIPE A (25%)',
+          mode: 'wellensA',
+          artery: 'LAD Proksimal (Stenosis Kritis / “Widow Maker”)',
+          criteria: 'Gelombang T bifasik (+ lalu -) di V2–V3, ST normal / naik minimal, R-wave masih baik.',
+          clinical: 'Nyeri dada sempat berat, TAPI saat EKG direkam pasien SUDAH bebas nyeri!',
+          action: 'Antiplatelet/antikoagulan & rujuk Early Invasive / PCI. Serial EKG + Troponin!',
+          trap: 'JEBAKAN FATAL: HARAM melakukan Treadmill / Stress Test pada Wellens! Bisa langsung memicu infark anterior luas & henti jantung.',
+          sbar: 'Curiga WELLENS SYNDROME (Tipe A bifasik V2–V3) pada pasien riwayat nyeri dada tipikal yang kini bebas nyeri. Risiko stenosis kritis LAD proksimal — treadmill ditunda, mohon evaluasi PCI dini.'
+        },
+        wellensB: {
+          name: 'Wellens Syndrome (Tipe B — Inversi Dalam)',
+          lead: 'LEAD V2–V3 • 25 mm/s',
+          tag: 'WELLENS TIPE B (75%)',
+          mode: 'wellensB',
+          artery: 'LAD Proksimal (Stenosis Kritis)',
+          criteria: 'Gelombang T inversi dalam & simetris di V2–V3 (kadang V1–V4), tanpa gelombang Q patologis.',
+          clinical: 'Biasanya muncul beberapa jam setelah nyeri mereda; Troponin bisa normal atau naik tipis.',
+          action: 'Observasi ketat, serial EKG, & jadwalkan angiografi koroner segera.',
+          trap: 'JEBAKAN FATAL: Jangan pulangkan pasien hanya karena “sudah tidak nyeri” dan “Troponin awal negatif”!',
+          sbar: 'Curiga WELLENS SYNDROME (Tipe B inversi T dalam simetris V2–V3) pasca episode nyeri dada. Mohon evaluasi rawat ICCU & strategi invasif dini (LAD proksimal).'
+        },
+        dewinter: {
+          name: 'De Winter T-Waves',
+          lead: 'LEAD V1–V6 • 25 mm/s',
+          tag: 'DE WINTER (STEMI-EQ!)',
+          mode: 'dewinter',
+          artery: 'LAD Proksimal (Oklusi Akut ~2% dari Anterior STEMI)',
+          criteria: 'ST-depresi upsloping ≥1 mm di J-point + gelombang T tinggi, simetris & lancip di V1–V6 (+ elevasi tipis aVR).',
+          clinical: 'Nyeri dada akut sedang berlangsung (tidak seperti Wellens yang bebas nyeri).',
+          action: 'Perlakukan SETARA STEMI (STEMI-equivalent): aktivasi Cath Lab / Primary PCI segera!',
+          trap: 'JEBAKAN FATAL: Sering salah dibaca “NSTEMI biasa” lalu cuma dirawat ruang biasa — padahal ini OKLUSI LAD AKUT!',
+          sbar: 'Curiga DE WINTER T-WAVES di V1–V6 (ST-depresi upsloping + T tinggi simetris) dengan nyeri dada akut. Ini STEMI-equivalent (oklusi LAD proksimal) — mohon aktivasi Cath Lab segera!'
+        },
+        posterior: {
+          name: 'Posterior MI (Cermin V1–V3)',
+          lead: 'LEAD V1–V3 (CERMIN)',
+          tag: 'POSTERIOR MI (CERMIN)',
+          mode: 'posterior_v1v3',
+          artery: 'LCx (Dominan) atau RCA (Cabang Posterior)',
+          criteria: 'V1–V3: ST-depresi horizontal ≥0,5 mm + R tinggi/lebar + T tegak. Di V7–V9: ST-elevasi ≥0,5 mm!',
+          clinical: 'Sering menyertai STEMI inferior, atau muncul terisolasi dan dikira NSTEMI anterior.',
+          action: 'WAJIB rekam sadapan posterior V7–V9 segera! Jika STE ≥0,5 mm → reperfusi darurat.',
+          trap: 'JEBAKAN FATAL: Jangan berhenti di 12 lead! Tidak merekam V7–V9 membuat Posterior MI lolos sebagai “ST depresi biasa”.',
+          sbar: 'Curiga POSTERIOR MI (ST-depresi horizontal + R tinggi + T tegak di V1–V3). Segera konfirmasi V7–V9; bila ST-elevasi ≥0,5 mm mohon aktivasi reperfusi segera!'
+        },
+        posterior_flip: {
+          name: 'Posterior MI (Sadapan V7–V9)',
+          lead: 'LEAD V7–V9 (POSTERIOR)',
+          tag: 'ST-ELEVASI ≥0,5 mm!',
+          mode: 'posterior_v7v9',
+          artery: 'LCx (Dominan) atau RCA',
+          criteria: 'Di V7–V9: Gelombang Q + ST-elevasi ≥0,5 mm (≥1 mm pada pria <40 th) — bukti langsung oklusi!',
+          clinical: 'Konfirmasi langsung dari cerminan ST-depresi V1–V3.',
+          action: 'Perlakukan sebagai STEMI (Primary PCI / Fibrinolitik sesuai waktu tempuh ≤120 mnt).',
+          trap: 'CATATAN PENTING: Ambang ST-elevasi di V7–V9 lebih rendah (≥0,5 mm) karena jarak dinding dada belakang lebih jauh!',
+          sbar: 'TERKONFIRMASI POSTERIOR MI pada V7–V9 (ST-elevasi ≥0,5 mm). Mohon aktivasi protokol STEMI / reperfusi darurat!'
+        },
+        sgarbossa: {
+          name: 'LBBB + Smith-Modified Sgarbossa',
+          lead: 'LBBB / PACEMAKER RV',
+          tag: 'ST/S ≤ -0,25 (OMI!)',
+          mode: 'sgarbossa_r3',
+          artery: 'Sesuai teritori lead positif (sering LAD)',
+          criteria: '1) Concordant STE ≥1 mm, 2) Concordant STD ≥1 mm (V1–V3), atau 3) Rasio ST/S ≤ -0,25 (diskordan).',
+          clinical: 'LBBB baru / lama atau pacemaker RV dengan nyeri dada akut.',
+          action: 'Bila positif → perlakukan sebagai OMI / STEMI-equivalent (aktifkan Cath Lab).',
+          trap: 'MITOS LAMA: LBBB baru saja ≠ otomatis STEMI! Gunakan Smith-Modified Sgarbossa (tab Kalkulator) agar tidak salah rujuk atau kelewatan.',
+          sbar: 'Pasien LBBB + nyeri dada akut. Evaluasi Smith-Modified Sgarbossa POSITIF (lihat rasio ST/S pada kalkulator). Mohon pertimbangkan aktivasi Cath Lab / reperfusi.'
+        },
+        sgarbossa_r1: {
+          name: 'LBBB + Sgarbossa Kriteria 1',
+          lead: 'LBBB / KONKORDAN',
+          tag: 'CONCORDANT STE ≥1 mm',
+          mode: 'sgarbossa_r1',
+          artery: 'Sesuai teritori lead positif',
+          criteria: 'ST-elevasi ≥1 mm searah (konkordan) dengan gelombang QRS yang dominan positif.',
+          clinical: 'Spesifisitas sangat tinggi (>95%) untuk oklusi koroner akut pada LBBB.',
+          action: 'Langsung aktivasi Cath Lab / protokol STEMI!',
+          trap: 'INGAT: Pada LBBB normal, segmen ST harus selalu BERLAWANAN arah (diskordan) dengan QRS. Jika searah → HAMPIR PASTI INFARK!',
+          sbar: 'Pasien LBBB + nyeri dada dengan Concordant ST-Elevation ≥1 mm (Sgarbossa Kriteria 1 POSITIF). Mohon aktivasi reperfusi segera!'
+        }
+      };
+
+      /* ===== STATE ===== */
+      let activeKey = 'wellensA';
+      let showOverlay = true;
+      let lastSbarText = '';
+      let qScore = 0, qTotal = 0, qStreak = 0, qAnswered = false, qTarget = null;
+
+      /* ===== SAFE SVG RENDERER (ZERO innerHTML) ===== */
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }
+
+      function renderEcg(svg, mode, overlayNormal) {
+        svg.replaceChildren();
+        const cs = getComputedStyle(document.documentElement);
+        const gMin = cs.getPropertyValue('--ecg-grid-minor').trim() || 'rgba(45,212,191,0.1)';
+        const gMaj = cs.getPropertyValue('--ecg-grid-major').trim() || 'rgba(45,212,191,0.24)';
+        const cTrace = cs.getPropertyValue('--ecg-trace').trim() || '#34d399';
+        const cRef = cs.getPropertyValue('--ecg-ref').trim() || 'rgba(148,163,184,0.45)';
+        const cHi = cs.getPropertyValue('--ecg-hi').trim() || '#fb7185';
+
+        // Grid 1mm (8px) & 5mm (40px)
+        for (let x = 0; x <= 600; x += 8) {
+          svg.appendChild(svgEl('line', { x1: x, y1: 0, x2: x, y2: 200, stroke: x % 40 === 0 ? gMaj : gMin, 'stroke-width': x % 40 === 0 ? 1 : 0.6 }));
+        }
+        for (let y = 0; y <= 200; y += 8) {
+          svg.appendChild(svgEl('line', { x1: 0, y1: y, x2: 600, y2: y, stroke: y % 40 === 0 ? gMaj : gMin, 'stroke-width': y % 40 === 0 ? 1 : 0.6 }));
+        }
+
+        // Calibration pulse (10mm = 80px? scaled cleanly for clarity)
+        svg.appendChild(svgEl('path', {
+          d: 'M 6 115 L 14 115 L 14 75 L 30 75 L 30 115 L 38 115',
+          fill: 'none', stroke: cRef, 'stroke-width': 1.4
+        }));
+
+        // Baseline ref
+        svg.appendChild(svgEl('line', { x1: 0, y1: 115, x2: 600, y2: 115, stroke: cRef, 'stroke-width': 0.8, 'stroke-dasharray': '3,4' }));
+
+        const dRef = makeBeat(36, 'normal') + ' ' + makeBeat(316, 'normal');
+        if (overlayNormal) {
+          svg.appendChild(svgEl('path', {
+            d: dRef, fill: 'none', stroke: cRef, 'stroke-width': 1.5, 'stroke-dasharray': '5,4'
+          }));
+        }
+
+        const dMain = makeBeat(36, mode) + ' ' + makeBeat(316, mode);
+        svg.appendChild(svgEl('path', {
+          d: dMain, fill: 'none', stroke: mode === 'normal' ? cTrace : cHi, 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+      }
+
+      function copyText(btn, text) {
+        function done() {
+          const orig = btn.dataset.orig || btn.textContent;
+          btn.dataset.orig = orig;
+          btn.textContent = '✅ Tersalin! Siap paste ke WA / EMR';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(fb);
+        } else fb();
+        function fb() {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch {}
+          document.body.removeChild(ta);
+        }
+      }
+
+      /* ===== TAB 1: RENDER ACTIVE PATTERN ===== */
+      const subControls = document.getElementById('sub-controls');
+      const ecgSvg = document.getElementById('ecg-svg');
+      const toggleRefBtn = document.getElementById('toggle-ref-btn');
+
+      function renderSubControls() {
+        subControls.replaceChildren();
+        if (activeKey === 'wellensA' || activeKey === 'wellensB') {
+          [['wellensA', 'Tipe A (Bifasik • 25%)'], ['wellensB', 'Tipe B (Inversi Dalam • 75%)']].forEach(([k, lbl]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip' + (activeKey === k ? ' active' : '');
+            b.textContent = lbl;
+            b.addEventListener('click', () => { activeKey = k; updatePattern(); });
+            subControls.appendChild(b);
+          });
+        } else if (activeKey === 'posterior' || activeKey === 'posterior_flip') {
+          [['posterior', 'Lihat V1–V3 (Cermin)'], ['posterior_flip', '🔄 Balik ke V7–V9 (STE!)']].forEach(([k, lbl]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip danger' + (activeKey === k ? ' active' : '');
+            b.textContent = lbl;
+            b.addEventListener('click', () => { activeKey = k; updatePattern(); });
+            subControls.appendChild(b);
+          });
+        } else if (activeKey === 'sgarbossa' || activeKey === 'sgarbossa_r1') {
+          [['sgarbossa', 'Kriteria 3 (Diskordan ST/S ≤ -0,25)'], ['sgarbossa_r1', 'Kriteria 1 (Concordant STE)']].forEach(([k, lbl]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip' + (activeKey === k ? ' active' : '');
+            b.textContent = lbl;
+            b.addEventListener('click', () => { activeKey = k; updatePattern(); });
+            subControls.appendChild(b);
+          });
+        }
+      }
+
+      function updatePattern() {
+        const p = PATTERNS[activeKey];
+        // highlight top 4 parent button
+        const parentKey = activeKey === 'wellensB' ? 'wellensA' : activeKey === 'posterior_flip' ? 'posterior' : activeKey === 'sgarbossa_r1' ? 'sgarbossa' : activeKey;
+        document.querySelectorAll('.pat-btn').forEach(b => b.classList.toggle('active', b.dataset.pat === parentKey));
+
+        document.getElementById('ecg-lead-label').textContent = p.lead;
+        document.getElementById('ecg-tag-label').textContent = p.tag;
+        const trapEl = document.getElementById('trap-box');
+        trapEl.textContent = '⚠️ ' + p.trap;
+        document.getElementById('info-artery').textContent = p.artery;
+        document.getElementById('info-criteria').textContent = p.criteria;
+        document.getElementById('info-clinical').textContent = p.clinical;
+        document.getElementById('info-action').textContent = p.action;
+
+        lastSbarText = 'SBAR RUJUKAN OMI (OMI Radar Pro)\n• S: ' + p.name + '\n• B: ' + p.clinical + '\n• A: ' + p.criteria + ' | Culprit: ' + p.artery + '\n• R: ' + p.action;
+        document.getElementById('sbar-preview').textContent = lastSbarText;
+
+        renderSubControls();
+        renderEcg(ecgSvg, p.mode, showOverlay);
+      }
+
+      document.querySelectorAll('.pat-btn').forEach(b => {
+        b.addEventListener('click', () => { activeKey = b.dataset.pat; updatePattern(); });
+      });
+
+      toggleRefBtn.addEventListener('click', () => {
+        showOverlay = !showOverlay;
+        toggleRefBtn.textContent = 'Overlay Normal: ' + (showOverlay ? 'ON' : 'OFF');
+        renderEcg(ecgSvg, PATTERNS[activeKey].mode, showOverlay);
+      });
+
+      document.getElementById('copy-pattern-sbar').addEventListener('click', function () { copyText(this, lastSbarText); });
+      document.getElementById('copy-sbar-main').addEventListener('click', function () { copyText(this, lastSbarText); });
+
+      /* ===== TAB 2: SGARBOSSA CALCULATOR ===== */
+      const sgR1 = document.getElementById('sg-r1');
+      const sgR2 = document.getElementById('sg-r2');
+      const sgSt = document.getElementById('sg-st');
+      const sgS = document.getElementById('sg-s');
+      let lastSgText = '';
+
+      function updateSgarbossa() {
+        const r1 = sgR1.checked;
+        const r2 = sgR2.checked;
+        document.getElementById('row-r1').classList.toggle('checked', r1);
+        document.getElementById('row-r2').classList.toggle('checked', r2);
+
+        const st = Math.max(0, parseFloat(sgSt.value) || 0);
+        const s = Math.max(0.5, parseFloat(sgS.value) || 1);
+        const ratio = -(st / s); // ST elevation vs S depth (negative sign per Smith-Modified convention)
+        const r3 = Math.abs(st / s) >= 0.25 && st >= 1;
+        const pos = r1 || r2 || r3;
+
+        const box = document.getElementById('sg-result');
+        const rk = document.getElementById('sg-rk');
+        const rv = document.getElementById('sg-rv');
+        const rs = document.getElementById('sg-rs');
+        box.className = 'result-hero ' + (pos ? 'danger' : 'ok');
+
+        if (pos) {
+          rk.textContent = '🚨 POSITIF — OMI / STEMI-EQUIVALENT!';
+          rv.textContent = 'Rasio ST/S = ' + ratio.toFixed(2) + (r3 ? ' (≤ -0,25 ✓)' : '');
+          const reasons = [];
+          if (r1) reasons.push('Kriteria 1 (Concordant STE ≥1 mm)');
+          if (r2) reasons.push('Kriteria 2 (Concordant STD ≥1 mm V1–V3)');
+          if (r3) reasons.push('Kriteria 3 (Diskordan proporsional ST/S ≤ -0,25)');
+          rs.textContent = 'Terpenuhi: ' + reasons.join(' + ') + '. Aktivasi Cath Lab / pertimbangkan reperfusi darurat!';
+        } else {
+          rk.textContent = '✅ NEGATIF SAAT INI (BELUM MEMENUHI KRITERIA)';
+          rv.textContent = 'Rasio ST/S = ' + ratio.toFixed(2) + ' (Ambang ≤ -0,25)';
+          rs.textContent = 'Catatan: Jika nyeri dada tetap khas/progresif, WAJIB serial EKG tiap 15–30 menit & cek Troponin!';
+        }
+
+        lastSgText = 'Evaluasi Smith-Modified Sgarbossa (LBBB/Pacemaker)\n• ST: ' + st + ' mm | S: ' + s + ' mm → Rasio ST/S: ' + ratio.toFixed(2) + '\n• Hasil: ' + (pos ? 'POSITIF (Curiga OMI / STEMI-equivalent — pertimbangkan aktivasi Cath Lab)' : 'NEGATIF saat ini (lanjut serial EKG & Troponin)');
+      }
+
+      [sgR1, sgR2].forEach(el => el.addEventListener('change', updateSgarbossa));
+      [sgSt, sgS].forEach(el => el.addEventListener('input', updateSgarbossa));
+      document.querySelectorAll('#panel-sgar .chip').forEach(c => {
+        c.addEventListener('click', () => {
+          sgSt.value = c.dataset.st;
+          sgS.value = c.dataset.s;
+          updateSgarbossa();
+        });
+      });
+      document.getElementById('copy-sg-sbar').addEventListener('click', function () { copyText(this, lastSgText); });
+
+      /* ===== TAB 3: QUIZ IGD ===== */
+      const QUIZ_POOL = [
+        { id: 'wellensA', name: 'Wellens Syndrome (Tipe A)', mode: 'wellensA', lead: 'LEAD V2–V3', vignette: 'Pria 54 th, nyeri dada berat 2 jam lalu. Saat ini BEBAS NYERI, TD 132/82 mmHg. Apa pola EKG ini?' },
+        { id: 'wellensB', name: 'Wellens Syndrome (Tipe B)', mode: 'wellensB', lead: 'LEAD V2–V3', vignette: 'Wanita 58 th, riwayat nyeri dada menjalar ke rahang tadi malam. Sekarang tenang, Troponin awal normal.' },
+        { id: 'dewinter', name: 'De Winter T-Waves', mode: 'dewinter', lead: 'LEAD V1–V6', vignette: 'Pria 47 th, sedang nyeri dada remas-remas & keringat dingin saat ini! Monitor tanpa ST-elevasi klasik.' },
+        { id: 'posterior', name: 'Posterior MI (V1–V3)', mode: 'posterior_v1v3', lead: 'LEAD V1–V3', vignette: 'Pria 61 th, nyeri dada akut 1 jam. Lead V1–V3 tampak seperti ini — langkah wajib berikutnya?' },
+        { id: 'sgarbossa_r1', name: 'LBBB + Sgarbossa (+)', mode: 'sgarbossa_r1', lead: 'LBBB • LEAD V5', vignette: 'Pria 68 th dengan riwayat LBBB lama datang sesak & nyeri dada akut. Perhatikan arah ST terhadap QRS!' },
+        { id: 'sgarbossa', name: 'LBBB + Sgarbossa (+)', mode: 'sgarbossa_r3', lead: 'LBBB • LEAD V2', vignette: 'Wanita 72 th dengan pacemaker RV. Gelombang S sangat dalam disertai ST-elevasi proporsional besar.' }
+      ];
+
+      function nextQuiz() {
+        qAnswered = false;
+        qTarget = QUIZ_POOL[Math.floor(Math.random() * QUIZ_POOL.length)];
+        document.getElementById('quiz-vignette').textContent = '🩺 Kasus IGD: ' + qTarget.vignette;
+        document.getElementById('quiz-lead').textContent = qTarget.lead;
+        document.getElementById('quiz-feedback').classList.add('hidden');
+        document.getElementById('quiz-next').classList.add('hidden');
+        renderEcg(document.getElementById('quiz-svg'), qTarget.mode, false);
+
+        const optsEl = document.getElementById('quiz-opts');
+        optsEl.replaceChildren();
+        const choices = ['Wellens Syndrome (Tipe A)', 'Wellens Syndrome (Tipe B)', 'De Winter T-Waves', 'Posterior MI (V1–V3)', 'LBBB + Sgarbossa (+)'];
+        // Keep 4 choices including the answer
+        const picked = [qTarget.name];
+        choices.filter(c => c !== qTarget.name).sort(() => Math.random() - 0.5).slice(0, 3).forEach(c => picked.push(c));
+        picked.sort(() => Math.random() - 0.5);
+
+        picked.forEach(lbl => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-btn';
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            if (qAnswered) return;
+            qAnswered = true;
+            qTotal++;
+            const ok = lbl === qTarget.name;
+            if (ok) { qScore++; qStreak++; btn.classList.add('correct'); }
+            else {
+              qStreak = 0;
+              btn.classList.add('wrong');
+              optsEl.querySelectorAll('.q-btn').forEach(b => { if (b.textContent === qTarget.name) b.classList.add('correct'); });
+            }
+            document.getElementById('quiz-score').textContent = 'Skor: ' + qScore + '/' + qTotal + ' • Streak: ' + qStreak;
+            const fb = document.getElementById('quiz-feedback');
+            const pObj = PATTERNS[qTarget.id];
+            fb.className = 'result-hero ' + (ok ? 'ok' : 'danger');
+            fb.replaceChildren();
+            const k = document.createElement('div'); k.className = 'rh-k'; k.textContent = ok ? '✅ TEPAT! INSTING IGD TAJAM' : '❌ JAWABAN: ' + qTarget.name;
+            const s = document.createElement('div'); s.className = 'rh-s'; s.textContent = pObj.trap + ' → ' + pObj.action;
+            fb.appendChild(k); fb.appendChild(s);
+            document.getElementById('quiz-next').classList.remove('hidden');
+          });
+          optsEl.appendChild(btn);
+        });
+      }
+      document.getElementById('quiz-next').addEventListener('click', nextQuiz);
+
+      /* ===== TABS & THEME ===== */
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+        });
+      });
+
+      const themeBtn = document.getElementById('theme-btn');
+      let theme = 'dark';
+      themeBtn.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '☀️ Kertas EKG' : '🌙 Monitor Gelap';
+        renderEcg(ecgSvg, PATTERNS[activeKey].mode, showOverlay);
+        if (qTarget) renderEcg(document.getElementById('quiz-svg'), qTarget.mode, false);
+      });
+
+      /* ===== INIT ===== */
+      updatePattern();
+      updateSgarbossa();
+      nextQuiz();
+    })();
+  </script>
+</body>
+</html>
